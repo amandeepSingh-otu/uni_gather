@@ -1,10 +1,26 @@
-allprojects {
+// Ensure the repositories are properly defined under both the buildscript and allprojects sections
+
+// This section is for the build script's dependencies
+buildscript {
     repositories {
-        google()
-        mavenCentral()
+        google()  // Add this repository so Gradle can find the google-services dependency
+        mavenCentral()  // You can keep this if needed
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:7.0.4'
+        classpath 'com.google.gms:google-services:4.4.2'
     }
 }
 
+// This section is for all other project dependencies
+allprojects {
+    repositories {
+        google()  // Add google() here to allow Gradle to find dependencies like Firebase
+        mavenCentral()  // You can keep this if needed
+    }
+}
+
+// Other configurations
 rootProject.buildDir = "../build"
 subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
