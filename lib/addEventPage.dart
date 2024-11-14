@@ -15,6 +15,7 @@ class _EventFormPageState extends State<EventFormPage> {
   String _location = '';
   double _price = 0;
 
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -71,3 +72,5 @@ class _EventFormPageState extends State<EventFormPage> {
     );
   }
 }
+
+

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "402365970219",
+    "project_id": "unigatherer",
+    "storage_bucket": "unigatherer.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:402365970219:android:047c17ae5294568d1bf76e",
+        "android_client_info": {
+          "package_name": "com.example.uni_gatherer"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBpS7IdqGSWL0E7IeweCbJIlNmXetj5DTA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

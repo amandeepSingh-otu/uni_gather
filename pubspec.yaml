@@ -30,9 +30,12 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  sqflite: ^2.4.0 #sqflite package
+  http: ^1.2.2
+  sqflite: ^2.4.1 #sqflite package
   flutter_simple_dependency_injection: ^2.0.0 #to perform dependency injection
-  path_provider: ^2.1.4 #helper package used by database helper class to get the database file
+  path_provider: ^2.1.5 #helper package used by database helper class to get the database file
+  geolocator: ^13.0.2
+  geocoding: ^3.0.0
 
 
   # The following adds the Cupertino Icons font to your application.
@@ -40,10 +43,10 @@ dependencies:
   cupertino_icons: ^1.0.8
 
   fl_chart: ^0.69.0
-  file_picker: ^8.1.3
+  file_picker: ^8.1.4
   csv: ^6.0.0
-  firebase_core: ^3.6.0
-  cloud_firestore: ^5.4.4
+  firebase_core: ^3.8.0
+  cloud_firestore: ^5.5.0
 
 
 dev_dependencies:
