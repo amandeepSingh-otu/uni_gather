@@ -1,10 +1,10 @@
+//this function deal with calling geocode api to get the latitude and longitude of the any entered address, we gonna use this for event location
 
-//this is for geocoding
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 Future<List> getCoordinates(String address) async {
-  final apiKey = "AIzaSyCTxw759gV1fkaNvzY0gR0F9mF-aioLU4o"; // Replace with your geolocation API key
+  final apiKey = "AIzaSyCTxw759gV1fkaNvzY0gR0F9mF-aioLU4o";
   final url = Uri.parse(
       'https://maps.googleapis.com/maps/api/geocode/json?address=${Uri.encodeComponent(address)}&key=$apiKey');
 
@@ -21,7 +21,7 @@ Future<List> getCoordinates(String address) async {
       }
     }
   } catch (e) {
-    print('Error: $e');
+    print('Error');
   }
   return [];
 }
