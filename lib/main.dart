@@ -29,6 +29,7 @@ class MainPage extends StatefulWidget {
 }
 
 class _MainPageState extends State<MainPage> {
+  //these two variable are for the slider on the app
   double _distance = 50;
   double _price = 10;
 
@@ -41,7 +42,7 @@ class _MainPageState extends State<MainPage> {
           IconButton(
             icon: Icon(Icons.person),
 
-            // user should be able to go to another navigation page to edit their name
+            // user should be able to go to another navigation page to edit their name after a long press
             onPressed: () {},
           ),
         ],

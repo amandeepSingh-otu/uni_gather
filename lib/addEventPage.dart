@@ -11,7 +11,7 @@ class _EventFormPageState extends State<EventFormPage> {
   final _formKey = GlobalKey<FormState>();
   String _eventName = '';
   String _description = '';
-  DateTime _eventDate = DateTime.now();
+  final DateTime _eventDate = DateTime.now();
   String _location = '';
   double _price = 0;
 
