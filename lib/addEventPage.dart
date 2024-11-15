@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'location.dart';
 
 class EventFormPage extends StatefulWidget {
   @override
@@ -57,7 +58,7 @@ class _EventFormPageState extends State<EventFormPage> {
                       'name': _eventName,
                       'description': _description,
                       'date': _eventDate,
-                      'location': _location,
+                      'location': getCoordinates(_location),
                       'price': _price,
                     });
                     Navigator.pop(context);

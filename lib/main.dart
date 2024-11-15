@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'addEventPage.dart';
+import "yourEvents.dart";
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -39,6 +40,18 @@ class _MainPageState extends State<MainPage> {
       appBar: AppBar(
         title: Text('UniGather'),
         actions: [
+          TextButton( // Icon for events
+            onPressed: () {
+              // Navigate to the EventsPage when this button is pressed
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => EventsPage()),
+              );},
+                child:Text('added events'),
+          ),
+          IconButton(icon: Icon(Icons.notifications), onPressed: (){}),
+
+
           IconButton(
             icon: Icon(Icons.person),
 

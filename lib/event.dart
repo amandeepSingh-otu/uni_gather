@@ -1,4 +1,5 @@
 import 'profile.dart';
+import 'location.dart';
 
 class EventData {
   final String name;
