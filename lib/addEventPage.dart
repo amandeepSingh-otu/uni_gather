@@ -1,5 +1,7 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:image_picker/image_picker.dart';
 import 'event.dart';
 import 'location.dart';
 
@@ -18,10 +20,20 @@ class _EventFormPageState extends State<EventFormPage> {
   double _latitude = 0;
   double _longitude = 0;
   double _price = 0;
-  String _imageURL = '';
- String _location ='';
   final String _profileId = 'currentUserId';  // Replace this with actual user profile ID logic
 
+  final ImagePicker _picker = ImagePicker();
+  XFile? _image;
+
+  Future<void> _pickImage() async {
+    final pickedFile = await _picker.pickImage(source: ImageSource.gallery);
+    setState(() {
+      _image = pickedFile;
+      if (_image != null) {
+        _imageUrl = _image!.path;  // Change this to upload and get URL
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -91,13 +103,10 @@ class _EventFormPageState extends State<EventFormPage> {
               ),
               TextFormField(
                 decoration: InputDecoration(labelText: 'Location'),
-                onChanged: (value) => _location = value,
-                  // Update the location value as the user types
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter a location';
-                  }
-                  return null;
+                onChanged: (value) {
+                  // Use actual logic to get latitude and longitude based on location
+                  _latitude = 0.0; // Placeholder for latitude
+                  _longitude = 0.0; // Placeholder for longitude
                 },
               ),
 
@@ -108,52 +117,25 @@ class _EventFormPageState extends State<EventFormPage> {
                 onChanged: (value) => _price = double.parse(value),
                 validator: (value) => value!.isEmpty ? 'Please enter price' : null,
               ),
-              TextFormField(
-                decoration: InputDecoration(labelText: 'Image URL'), // Input for image URL
-                onChanged: (value) => _imageURL = value,
-                validator: (value) => value!.isEmpty ? 'Please enter image URL' : null,
-              ),
-              TextFormField(
-                decoration: InputDecoration(
-                  labelText: 'Event Date',
-                ),
-                readOnly: true,  // Make the field read-only to trigger the date picker
-                onTap: () => selectDate(context), // Open the date picker when tapped
-                validator: (value) => _eventDate==DateTime.now() ? 'Please select an event date' : null,
-              ),
-
-
-
-
-
-
-
               SizedBox(height: 20),
               ElevatedButton(
                 onPressed: () async {
                   if (_formKey.currentState!.validate()) {
                     _eventDate = DateTime.now(); // Use a DateTime picker in the future for actual event date
-                    // Check the final address validation
-                    final enteredAddress = _location;
-                    bool isValid = await validateAddress(enteredAddress);
-                    if (!isValid) {
-                      showInvalidAddressAlert(context);
-                    }
-                    else {
-                      EventData eventData = EventData(
-                        name: _eventName,
-                        description: _description,
-                        date: _eventDate,
-                        latitude: _latitude,
-                        longitude: _longitude,
-                        price: _price,
-                        profileId: _profileId,
-                        location: _location,
-                      );
-                      Navigator.pop(context);
-                      await FirebaseFirestore.instance.collection('events').add(
-                          eventData.toMap());
-                    }
+
+                    EventData eventData = EventData(
+                      name: _eventName,
+                      description: _description,
+                      date: _eventDate,
+                      latitude: _latitude,
+                      longitude: _longitude,
+                      price: _price,
+                      profileId: _profileId,
+                    );
+
+                    await FirebaseFirestore.instance.collection('events').add(eventData.toMap());
+
+                    Navigator.pop(context);
                   }
                 },
                 child: Text('Save Event'),
@@ -165,5 +147,4 @@ class _EventFormPageState extends State<EventFormPage> {
     );
   }
 }
-
 
