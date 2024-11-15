@@ -5,6 +5,13 @@ import 'eventDescription.dart';
 import 'location.dart';
 
 
+/*
+* Still Working on it ( for now it shows all the events to every user)
+* We should use profile id related to events to search for events added by this particular user
+* they should be able to delete these or edit these
+*
+* */
+
 class EventsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
