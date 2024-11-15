@@ -6,7 +6,7 @@ class EventData {
   final double longitude;
   final double price;
   final String profileId;
-  final String imageUrl; // Add this line
+  final String imageUrl;
   List<String> registered;
   final String location;
 
@@ -27,12 +27,13 @@ class EventData {
     return {
       'name': name,
       'description': description,
+      //asked chatgpt about how to store date
       'date': date.toIso8601String(),
       'latitude': latitude,
       'longitude': longitude,
       'price': price,
       'profileId': profileId,
-      'imageUrl': imageUrl, // Add this line
+      'imageUrl': imageUrl,
       'registered': registered,
       'location': location,
     };
@@ -40,16 +41,16 @@ class EventData {
 
   factory EventData.fromMap(Map<String, dynamic> map) {
     return EventData(
-      name: map['name'] ?? '',
-      description: map['description'] ?? '',
-      date: DateTime.parse(map['date'] ?? DateTime.now().toIso8601String()),
-      latitude: (map['latitude'] ?? 0).toDouble(),
-      longitude: (map['longitude'] ?? 0).toDouble(),
-      price: (map['price'] ?? 0).toDouble(),
-      profileId: map['profileId'] ?? '',
-      imageUrl: map['imageUrl'] ?? '', // Add this line
+      name: map['name'],
+      description: map['description'],
+      date: DateTime.parse(map['date'].toIso8601String()),
+      latitude: (map['latitude']).toDouble(),
+      longitude: (map['longitude'] ).toDouble(),
+      price: (map['price']).toDouble(),
+      profileId: map['profileId'] ,
+      imageUrl: map['imageUrl'] ,
       registered: List<String>.from(map['registered'] ?? []),
-      location: map['location']??'',
+      location: map['location'],
     );
   }
 }
