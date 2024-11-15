@@ -8,7 +8,6 @@ import 'location.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
-  deleteCollection();
   runApp(MyApp());
 }
 
@@ -160,30 +159,63 @@ class _MainPageState extends State<MainPage> {
                       margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       child: Padding(
                         padding: EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        child: Row(
                           children: [
-                            // for now let's keep it simple and not add cards, but we should have a gesture where on long press it should navigate to another page which has more detail
-                            //about events
-                            Text(event?['name'] ?? '', style: TextStyle(fontWeight: FontWeight.bold)),
-                            Text(event?['description'] ?? ''),
-                            Text('Price: \$${event?['price'] ?? ''}'),
-                            FutureBuilder<String>(
-                              future: getAddress(event?['latitude'], event?['longitude']),
-                              builder: (context, snapshot) {
-                                if (snapshot.connectionState == ConnectionState.waiting) {
-                                  return Text('Loading location...');
-                                } else if (snapshot.hasError) {
-                                  return Text('Error: ${snapshot.error}');
-                                } else if (snapshot.hasData) {
-                                  return Text('Location: ${snapshot.data}');
-                                } else {
-                                  return Text('No location available');
-                                }
-                              },
+                            // Image box on the left
+                            if (event?.data().containsKey('imageUrl') == true &&
+                                event?['imageUrl'] != null &&
+                                event?['imageUrl'].isNotEmpty)
+                              Container(
+                                width: 100,
+                                height: 100,
+                                margin: EdgeInsets.only(right: 16),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(8),
+                                  color: Colors.grey[200],
+                                  image: DecorationImage(
+                                    image: NetworkImage(event?['imageUrl']),
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                              )
+                              // If no image or doesn't load, show placeholder
+                            else
+                              Container(
+                                width: 100,
+                                height: 100,
+                                margin: EdgeInsets.only(right: 16),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(8),
+                                  color: Colors.grey[200],
+                                ),
+                                child: Icon(Icons.image_not_supported, color: Colors.grey),
+                              ),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  // for now let's keep it simple and not add cards, but we should have a gesture where on long press it should navigate to another page which has more detail
+                                  //about events
+                                  Text(event?['name'] ?? '', style: TextStyle(fontWeight: FontWeight.bold)),
+                                  Text(event?['description'] ?? ''),
+                                  Text('Price: \$${event?['price'] ?? ''}'),
+                                  FutureBuilder<String>(
+                                    future: getAddress(event?['latitude'], event?['longitude']),
+                                    builder: (context, snapshot) {
+                                      if (snapshot.connectionState == ConnectionState.waiting) {
+                                        return Text('Loading location...');
+                                      } else if (snapshot.hasError) {
+                                        return Text('Error: ${snapshot.error}');
+                                      } else if (snapshot.hasData) {
+                                        return Text('Location: ${snapshot.data}');
+                                      } else {
+                                        return Text('No location available');
+                                      }
+                                    },
+                                  ),
+                                ],
+                              ),
                             ),
-
-
                           ],
                         ),
                       ),
@@ -192,7 +224,7 @@ class _MainPageState extends State<MainPage> {
                 );
               },
             ),
-          ),
+          )
         ],
       ),
       bottomNavigationBar: BottomAppBar(

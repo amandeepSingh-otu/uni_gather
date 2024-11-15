@@ -18,6 +18,7 @@ class _EventFormPageState extends State<EventFormPage> {
   double _latitude = 0;
   double _longitude = 0;
   double _price = 0;
+  String _imageURL = '';
  String _location ='';
   final String _profileId = 'currentUserId';  // Replace this with actual user profile ID logic
 
@@ -91,6 +92,11 @@ class _EventFormPageState extends State<EventFormPage> {
                 onChanged: (value) => _price = double.parse(value),
                 validator: (value) => value!.isEmpty ? 'Please enter price' : null,
               ),
+              TextFormField(
+                decoration: InputDecoration(labelText: 'Image URL'), // Input for image URL
+                onChanged: (value) => _imageURL = value,
+                validator: (value) => value!.isEmpty ? 'Please enter image URL' : null,
+              ),
               SizedBox(height: 20),
               ElevatedButton(
                 onPressed: () async {
@@ -107,10 +113,10 @@ class _EventFormPageState extends State<EventFormPage> {
                     EventData eventData = EventData(
                       name: _eventName,
                       description: _description,
-                      price: _price,
                       date: _eventDate,
                       latitude: _latitude,
                       longitude: _longitude,
+                      price: _price,
                       profileId: _profileId,
                     );
 
