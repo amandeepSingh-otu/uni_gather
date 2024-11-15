@@ -14,7 +14,7 @@ class _EventFormPageState extends State<EventFormPage> {
   final _formKey = GlobalKey<FormState>();
   String _eventName = '';
   String _description = '';
-  DateTime _eventDate = DateTime.now();
+  DateTime _eventDate=DateTime.now();
   double _latitude = 0;
   double _longitude = 0;
   double _price = 0;
@@ -35,6 +35,22 @@ class _EventFormPageState extends State<EventFormPage> {
         return false; // Address is invalid
       }
     }
+    Future<void> selectDate(BuildContext context) async {
+      final DateTime? picked = await showDatePicker(
+        context: context,
+        initialDate: _eventDate,
+        firstDate: DateTime(DateTime.now().year),
+        lastDate: DateTime(2101),
+      );
+
+      if (picked != null && picked != _eventDate) {
+        setState(() {
+          _eventDate = picked;
+        });
+      }
+    }
+
+
     void showInvalidAddressAlert(BuildContext context) {
       showDialog(
         context: context,
@@ -97,6 +113,21 @@ class _EventFormPageState extends State<EventFormPage> {
                 onChanged: (value) => _imageURL = value,
                 validator: (value) => value!.isEmpty ? 'Please enter image URL' : null,
               ),
+              TextFormField(
+                decoration: InputDecoration(
+                  labelText: 'Event Date',
+                ),
+                readOnly: true,  // Make the field read-only to trigger the date picker
+                onTap: () => selectDate(context), // Open the date picker when tapped
+                validator: (value) => _eventDate==DateTime.now() ? 'Please select an event date' : null,
+              ),
+
+
+
+
+
+
+
               SizedBox(height: 20),
               ElevatedButton(
                 onPressed: () async {
@@ -108,21 +139,21 @@ class _EventFormPageState extends State<EventFormPage> {
                     if (!isValid) {
                       showInvalidAddressAlert(context);
                     }
-
-
-                    EventData eventData = EventData(
-                      name: _eventName,
-                      description: _description,
-                      date: _eventDate,
-                      latitude: _latitude,
-                      longitude: _longitude,
-                      price: _price,
-                      profileId: _profileId,
-                    );
-
-                    await FirebaseFirestore.instance.collection('events').add(eventData.toMap());
-
-                    Navigator.pop(context);
+                    else {
+                      EventData eventData = EventData(
+                        name: _eventName,
+                        description: _description,
+                        date: _eventDate,
+                        latitude: _latitude,
+                        longitude: _longitude,
+                        price: _price,
+                        profileId: _profileId,
+                        location: _location,
+                      );
+                      Navigator.pop(context);
+                      await FirebaseFirestore.instance.collection('events').add(
+                          eventData.toMap());
+                    }
                   }
                 },
                 child: Text('Save Event'),

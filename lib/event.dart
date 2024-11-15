@@ -8,6 +8,7 @@ class EventData {
   final String profileId;
   final String imageUrl; // Add this line
   List<String> registered;
+  final String location;
 
   EventData({
     required this.name,
@@ -19,6 +20,7 @@ class EventData {
     required this.profileId,
     this.imageUrl = '', // Add this line
     this.registered = const [],
+    required this.location,
   });
 
   Map<String, dynamic> toMap() {
@@ -32,6 +34,7 @@ class EventData {
       'profileId': profileId,
       'imageUrl': imageUrl, // Add this line
       'registered': registered,
+      'location': location,
     };
   }
 
@@ -46,6 +49,7 @@ class EventData {
       profileId: map['profileId'] ?? '',
       imageUrl: map['imageUrl'] ?? '', // Add this line
       registered: List<String>.from(map['registered'] ?? []),
+      location: map['location']??'',
     );
   }
 }
