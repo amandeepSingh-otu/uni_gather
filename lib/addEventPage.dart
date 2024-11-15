@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_core/firebase_core.dart';
+import 'event.dart';
 
 class EventFormPage extends StatefulWidget {
+  const EventFormPage({super.key});
+
   @override
   _EventFormPageState createState() => _EventFormPageState();
 }
@@ -11,9 +13,11 @@ class _EventFormPageState extends State<EventFormPage> {
   final _formKey = GlobalKey<FormState>();
   String _eventName = '';
   String _description = '';
-  final DateTime _eventDate = DateTime.now();
-  String _location = '';
+  DateTime _eventDate = DateTime.now();
+  double _latitude = 0;
+  double _longitude = 0;
   double _price = 0;
+  final String _profileId = 'currentUserId';  // Replace this with actual user profile ID logic
 
 
   @override
@@ -40,7 +44,11 @@ class _EventFormPageState extends State<EventFormPage> {
               ),
               TextFormField(
                 decoration: InputDecoration(labelText: 'Location'),
-                onChanged: (value) => _location = value,
+                onChanged: (value) {
+                  // Use actual logic to get latitude and longitude based on location
+                  _latitude = 0.0; // Placeholder for latitude
+                  _longitude = 0.0; // Placeholder for longitude
+                },
                 validator: (value) => value!.isEmpty ? 'Please enter location' : null,
               ),
               TextFormField(
@@ -53,13 +61,20 @@ class _EventFormPageState extends State<EventFormPage> {
               ElevatedButton(
                 onPressed: () async {
                   if (_formKey.currentState!.validate()) {
-                    await FirebaseFirestore.instance.collection('events').add({
-                      'name': _eventName,
-                      'description': _description,
-                      'date': _eventDate,
-                      'location': _location,
-                      'price': _price,
-                    });
+                    _eventDate = DateTime.now(); // Use a DateTime picker in the future for actual event date
+
+                    EventData eventData = EventData(
+                      name: _eventName,
+                      description: _description,
+                      date: _eventDate,
+                      latitude: _latitude,
+                      longitude: _longitude,
+                      price: _price,
+                      profileId: _profileId,
+                    );
+
+                    await FirebaseFirestore.instance.collection('events').add(eventData.toMap());
+
                     Navigator.pop(context);
                   }
                 },
