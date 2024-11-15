@@ -25,3 +25,24 @@ Future<List> getCoordinates(String address) async {
   }
   return [];
 }
+// Function to get the proper address from latitude and longitude
+Future<String> getAddress(double latitude, double longitude) async {
+  final apiKey = "AIzaSyCTxw759gV1fkaNvzY0gR0F9mF-aioLU4o";
+  final url = Uri.parse(
+      'https://maps.googleapis.com/maps/api/geocode/json?latlng=$latitude,$longitude&key=$apiKey');
+
+  try {
+    final response = await http.get(url);
+    if (response.statusCode == 200) {
+      final data = json.decode(response.body);
+
+      if (data['status'] == 'OK') {
+        final address = data['results'][0]['formatted_address'];
+        return address;
+      }
+    }
+  } catch (e) {
+    print('Error');
+  }
+  return "Address not found";
+}

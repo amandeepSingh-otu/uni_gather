@@ -3,12 +3,33 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'addEventPage.dart';
 import "yourEvents.dart";
+import 'location.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
+  deleteCollection();
   runApp(MyApp());
 }
+
+
+Future<void> deleteCollection() async {
+  FirebaseFirestore firestore = FirebaseFirestore.instance;
+
+  // Reference to the "events" collection
+  CollectionReference eventsCollection = firestore.collection('events');
+
+  // Fetch all documents in the "events" collection
+  QuerySnapshot snapshot = await eventsCollection.get();
+
+  // Delete each document
+  for (QueryDocumentSnapshot doc in snapshot.docs) {
+    await doc.reference.delete();
+  }
+
+  print("All events deleted.");
+}
+
 
 class MyApp extends StatelessWidget {
   @override
@@ -131,7 +152,7 @@ class _MainPageState extends State<MainPage> {
               builder: (context, snapshot) {
                 if (!snapshot.hasData) return Center(child: CircularProgressIndicator());
                 final events = snapshot.data?.docs;
-                return ListView.builder(
+                return  ListView.builder(
                   itemCount: events?.length,
                   itemBuilder: (context, index) {
                     var event = events?[index];
@@ -147,7 +168,22 @@ class _MainPageState extends State<MainPage> {
                             Text(event?['name'] ?? '', style: TextStyle(fontWeight: FontWeight.bold)),
                             Text(event?['description'] ?? ''),
                             Text('Price: \$${event?['price'] ?? ''}'),
-                            Text('Location: ${event?['location'] ?? ''}'),
+                            FutureBuilder<String>(
+                              future: getAddress(event?['latitude'], event?['longitude']),
+                              builder: (context, snapshot) {
+                                if (snapshot.connectionState == ConnectionState.waiting) {
+                                  return Text('Loading location...');
+                                } else if (snapshot.hasError) {
+                                  return Text('Error: ${snapshot.error}');
+                                } else if (snapshot.hasData) {
+                                  return Text('Location: ${snapshot.data}');
+                                } else {
+                                  return Text('No location available');
+                                }
+                              },
+                            ),
+
+
                           ],
                         ),
                       ),

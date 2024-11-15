@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'event.dart';
+import 'location.dart';
 
 class EventFormPage extends StatefulWidget {
   const EventFormPage({super.key});
@@ -17,11 +18,40 @@ class _EventFormPageState extends State<EventFormPage> {
   double _latitude = 0;
   double _longitude = 0;
   double _price = 0;
+ String _location ='';
   final String _profileId = 'currentUserId';  // Replace this with actual user profile ID logic
 
 
   @override
   Widget build(BuildContext context) {
+    Future<bool> validateAddress(String address) async {
+      final coordinates = await getCoordinates(address);
+      if (coordinates.isNotEmpty) {
+        _latitude = coordinates[0];
+        _longitude = coordinates[1];
+        return true; // Address is valid
+      } else {
+        return false; // Address is invalid
+      }
+    }
+    void showInvalidAddressAlert(BuildContext context) {
+      showDialog(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text("Invalid Address"),
+          content: Text("The entered address could not be validated. Please try again."),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: Text("OK"),
+            ),
+          ],
+        ),
+      );
+    }
+
+
+
     return Scaffold(
       appBar: AppBar(
         title: Text('Create Event'),
@@ -44,13 +74,17 @@ class _EventFormPageState extends State<EventFormPage> {
               ),
               TextFormField(
                 decoration: InputDecoration(labelText: 'Location'),
-                onChanged: (value) {
-                  // Use actual logic to get latitude and longitude based on location
-                  _latitude = 0.0; // Placeholder for latitude
-                  _longitude = 0.0; // Placeholder for longitude
+                onChanged: (value) => _location = value,
+                  // Update the location value as the user types
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please enter a location';
+                  }
+                  return null;
                 },
-                validator: (value) => value!.isEmpty ? 'Please enter location' : null,
               ),
+
+
               TextFormField(
                 decoration: InputDecoration(labelText: 'Price'),
                 keyboardType: TextInputType.number,
@@ -62,14 +96,21 @@ class _EventFormPageState extends State<EventFormPage> {
                 onPressed: () async {
                   if (_formKey.currentState!.validate()) {
                     _eventDate = DateTime.now(); // Use a DateTime picker in the future for actual event date
+                    // Check the final address validation
+                    final enteredAddress = _location;
+                    bool isValid = await validateAddress(enteredAddress);
+                    if (!isValid) {
+                      showInvalidAddressAlert(context);
+                    }
+
 
                     EventData eventData = EventData(
                       name: _eventName,
                       description: _description,
+                      price: _price,
                       date: _eventDate,
                       latitude: _latitude,
                       longitude: _longitude,
-                      price: _price,
                       profileId: _profileId,
                     );
 

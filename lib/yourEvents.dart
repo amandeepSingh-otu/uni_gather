@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'eventEditPage.dart';
 import 'eventDescription.dart';
+import 'location.dart';
 
 
 class EventsPage extends StatelessWidget {
@@ -67,7 +68,34 @@ class EventsPage extends StatelessWidget {
                           Text(event?['name'] ?? '', style: TextStyle(fontWeight: FontWeight.bold)),
                           Text(event?['description'] ?? ''),
                           Text('Price: \$${event?['price'] ?? ''}'),
-                          Text('Location: ${event?['location'] ?? ''}'),
+                          FutureBuilder<String>(
+                            future: getAddress(event?['latitude'], event?['longitude']),
+                            builder: (context, snapshot) {
+                              if (snapshot.connectionState == ConnectionState.waiting) {
+                                return Text('Loading location...');
+                              } else if (snapshot.hasError) {
+                                return Text('Error: ${snapshot.error}');
+                              } else if (snapshot.hasData) {
+                                return Text('Location: ${snapshot.data}');
+                              } else {
+                                return Text('No location available');
+                              }
+                            },
+                          ),
+
+
+
+
+
+
+
+
+
+
+
+
+
+
                         ],
                       ),
                     ),
