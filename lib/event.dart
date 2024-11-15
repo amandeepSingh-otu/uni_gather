@@ -1,15 +1,13 @@
-import 'profile.dart';
-import 'location.dart';
-
 class EventData {
   final String name;
   final String description;
   final DateTime date;
-  final double latitude;    // Store latitude
-  final double longitude;   // Store longitude
+  final double latitude;
+  final double longitude;
   final double price;
-  final String profileId;   // Reference to the profile ID
-  List<String> registered;  // List of registered profile IDs
+  final String profileId;
+  final String imageUrl; // Add this line
+  List<String> registered;
 
   EventData({
     required this.name,
@@ -19,24 +17,24 @@ class EventData {
     required this.longitude,
     required this.price,
     required this.profileId,
+    this.imageUrl = '', // Add this line
     this.registered = const [],
   });
 
-  // Convert EventData instance to a map for Firestore
   Map<String, dynamic> toMap() {
     return {
       'name': name,
       'description': description,
-      'date': date.toIso8601String(), // Store date as ISO string
+      'date': date.toIso8601String(),
       'latitude': latitude,
       'longitude': longitude,
       'price': price,
       'profileId': profileId,
+      'imageUrl': imageUrl, // Add this line
       'registered': registered,
     };
   }
 
-  // Create an EventData instance from a map from Firestore
   factory EventData.fromMap(Map<String, dynamic> map) {
     return EventData(
       name: map['name'] ?? '',
@@ -46,6 +44,7 @@ class EventData {
       longitude: (map['longitude'] ?? 0).toDouble(),
       price: (map['price'] ?? 0).toDouble(),
       profileId: map['profileId'] ?? '',
+      imageUrl: map['imageUrl'] ?? '', // Add this line
       registered: List<String>.from(map['registered'] ?? []),
     );
   }
