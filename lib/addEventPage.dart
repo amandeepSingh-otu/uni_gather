@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 import 'event.dart';
 import 'location.dart';
-import 'main.dart'; // Make sure to import your main.dart file
+import 'main.dart';
 
 class EventFormPage extends StatefulWidget {
   const EventFormPage({super.key});
@@ -34,6 +35,17 @@ class _EventFormPageState extends State<EventFormPage> {
         setState(() {
           _imageFile = File(pickedFile.path);
         });
+      }
+    }
+
+    Future<String?> uploadImage(File image) async {
+      try {
+        final storageRef = FirebaseStorage.instance.ref().child('event_images/${DateTime.now().millisecondsSinceEpoch}.jpg');
+        await storageRef.putFile(image);
+        return await storageRef.getDownloadURL();
+      } catch (e) {
+        print('Error uploading image: $e');
+        return null;
       }
     }
 
@@ -144,6 +156,10 @@ class _EventFormPageState extends State<EventFormPage> {
                     if (!isValid) {
                       showInvalidAddressAlert(context);
                     } else {
+                      String? imageUrl;
+                      if (_imageFile != null) {
+                        imageUrl = await uploadImage(_imageFile!);
+                      }
                       EventData eventData = EventData(
                         name: _eventName,
                         description: _description,
@@ -152,7 +168,7 @@ class _EventFormPageState extends State<EventFormPage> {
                         longitude: _longitude,
                         price: _price,
                         profileId: _profileId,
-                        imageUrl: _imageFile != null ? _imageFile!.path : _imageURL,
+                        imageUrl: imageUrl ?? _imageURL,
                         location: _location,
                       );
                       await FirebaseFirestore.instance.collection('events').add(eventData.toMap());
