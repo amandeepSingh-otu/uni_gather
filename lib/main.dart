@@ -1,15 +1,28 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'addEventPage.dart';
 import "yourEvents.dart";
+import 'notif_service.dart';
+import 'notif_handeling.dart';
 import 'location.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
   await Firebase.initializeApp();
   runApp(MyApp());
 }
+
+Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  await Firebase.initializeApp();
+  if (kDebugMode) {
+    print("Handling a background message: ${message.messageId}");
+  }
+}
+
 
 
 Future<void> deleteCollection() async {
@@ -26,7 +39,9 @@ Future<void> deleteCollection() async {
     await doc.reference.delete();
   }
 
-  print("All events deleted.");
+  if (kDebugMode) {
+    print("All events deleted.");
+  }
 }
 
 
@@ -57,6 +72,60 @@ class _MainPageState extends State<MainPage> {
   //these two variable are for the slider on the app
   double _distance = 50;
   double _price = 10;
+  final NotificationService _notificationService = NotificationService();
+
+  @override
+  void initState(){
+    super.initState();
+    _setupFirebaseMessaging();
+    _notificationService.startService();
+  }
+  void _setupFirebaseMessaging() async {
+
+    FirebaseMessaging messaging = FirebaseMessaging.instance;
+
+    NotificationSettings settings = await messaging.requestPermission(
+      alert: true,
+      announcement: false,
+      badge: true,
+      carPlay: false,
+      criticalAlert: false,
+      provisional: false,
+      sound: true,
+    );
+
+    if (settings.authorizationStatus == AuthorizationStatus.authorized) {
+      if (kDebugMode) {
+        print('User granted permission');
+      }
+    } else {
+      if (kDebugMode) {
+        print('User declined or has not accepted permission');
+      }
+    }
+
+    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+      if (kDebugMode) {
+        print('Got a message whilst in the foreground!');
+      }
+      if (kDebugMode) {
+        print('Message data: ${message.data}');
+      }
+
+      if (message.notification != null) {
+        if (kDebugMode) {
+          print('Message also contained a notification: ${message.notification}');
+        }
+      }
+    });
+
+    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+      if (kDebugMode) {
+        print('A new onMessageOpenedApp event was published!');
+      }
+      // Handle notification tap
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
