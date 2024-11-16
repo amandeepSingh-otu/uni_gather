@@ -4,7 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 import 'event.dart';
 import 'location.dart';
-import 'main.dart'; // Make sure to import your main.dart file
+import 'main.dart';
 
 
 class EventFormPage extends StatefulWidget {
@@ -24,6 +24,7 @@ class _EventFormPageState extends State<EventFormPage> {
   double _price = 0;
   String _imageURL = '';
   String _location = '';
+  //the user who posted it should be linked the event but we haven't finished working on it yet
   final String _profileId = 'currentUserId';
   File? _imageFile;
 
@@ -31,6 +32,7 @@ class _EventFormPageState extends State<EventFormPage> {
   Widget build(BuildContext context) {
     Future<void> pickImage() async {
       final pickedFile = await ImagePicker().pickImage(source: ImageSource.gallery);
+      //Vedant need to redo this function so he can save image instead of it's path
       if (pickedFile != null) {
         setState(() {
           _imageFile = File(pickedFile.path);
@@ -38,6 +40,7 @@ class _EventFormPageState extends State<EventFormPage> {
       }
     }
 
+    //Amandeep Singh, it checks if the entered address exist, show alert box if it doesn't
     Future<bool> validateAddress(String address) async {
       final coordinates = await getCoordinates(address);
       if (coordinates.isNotEmpty) {
@@ -49,6 +52,7 @@ class _EventFormPageState extends State<EventFormPage> {
       }
     }
 
+    //Chatgpt, How does the date picker work in  flutter.  (Amandeep Singh, I edited the code later)
     Future<void> selectDate(BuildContext context) async {
       final DateTime? picked = await showDatePicker(
         context: context,
@@ -64,6 +68,8 @@ class _EventFormPageState extends State<EventFormPage> {
       }
     }
 
+
+    //Alert for invalid address
     void showInvalidAddressAlert(BuildContext context) {
       showDialog(
         context: context,
@@ -124,6 +130,7 @@ class _EventFormPageState extends State<EventFormPage> {
                 validator: (value) => value!.isEmpty ? 'Please enter image URL' : null,
               ),
               TextFormField(
+                //chatgpt suggested me to how to handle pickers while writing it's function
                 decoration: InputDecoration(
                   labelText: 'Event Date',
                 ),

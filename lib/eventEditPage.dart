@@ -1,4 +1,7 @@
-// we still working on it, it will let user edit their added events
+/*
+If you go into added events and tap on it for a moment, it should let you edit the events
+We are still working on it, it shows the event  and some info for no
+*/
 
 
 import 'package:flutter/material.dart';

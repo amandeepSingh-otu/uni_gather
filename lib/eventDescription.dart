@@ -2,6 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 
+
+
+
+/*
+* This gonna work as registration page , for now it will let user who added event see the more details
+*
+*
+*
+*
+* */
+
 class EventDetailPage extends StatelessWidget {
   final String eventId;
 

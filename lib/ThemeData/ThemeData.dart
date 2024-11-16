@@ -31,7 +31,7 @@ final ThemeData appTheme = ThemeData(
     brightness: Brightness.light,
   ),
   textTheme: const TextTheme(
-    bodyLarge: TextStyle(color: AppColors.textPrimary, fontSize:24, fontWeight: FontWeight.bold,),
+    bodyLarge: TextStyle(color: AppColors.textPrimary, fontSize: 16),
     bodyMedium: TextStyle(color: AppColors.textSecondary),
   ),
   visualDensity: VisualDensity.adaptivePlatformDensity,

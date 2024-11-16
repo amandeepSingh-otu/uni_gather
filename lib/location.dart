@@ -12,7 +12,7 @@ Future<List> getCoordinates(String address) async {
 
     final response = await http.get(url);
 
-    /* This is what api return, put here so rest understand how it works
+    /* This is what api return, Amandeep Singh put it here so rest understand how it works
      {results: [{address_components: [{long_name: Oshawa, short_name: Oshawa, types: [locality, political]},
      {long_name: Regional Municipality of Durham, short_name: Regional Municipality of Durham, types: [administrative_area_level_2, political]},
      {long_name: Ontario, short_name: ON, types: [administrative_area_level_1, political]},
