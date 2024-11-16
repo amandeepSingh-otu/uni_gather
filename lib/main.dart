@@ -6,28 +6,34 @@ import "yourEvents.dart";
 import 'location.dart';
 import "ThemeData/ThemeData.dart";
 
+
+/*
+ *  There are two slider which should filter the data to see specific events, I am working on it for now
+ * We working on the search button and descriptive view of events as well which would have register button as well
+ *
+ * Notification are still being worked on as well.
+ *
+ *
+ *
+ */
+
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
   runApp(MyApp());
 }
 
-
+/* Amandeep Singh
+ This function isn't used anywhere, sometimes people have different version of the form pushing to collections, creating errors for everyone,
+  so I just use this to delete the data to test stuff, We planning to delete this after we are done with addEventForm.dart*/
 Future<void> deleteCollection() async {
   FirebaseFirestore firestore = FirebaseFirestore.instance;
-
-  // Reference to the "events" collection
   CollectionReference eventsCollection = firestore.collection('events');
-
-  // Fetch all documents in the "events" collection
   QuerySnapshot snapshot = await eventsCollection.get();
-
-  // Delete each document
   for (QueryDocumentSnapshot doc in snapshot.docs) {
     await doc.reference.delete();
   }
-
-  print("All events deleted.");
 }
 
 
@@ -62,9 +68,9 @@ class _MainPageState extends State<MainPage> {
       appBar: AppBar(
         title: Text('UniGather', style:TextStyle(color:appTheme.colorScheme.primary)),
         actions: [
-          TextButton( // Icon for events
+          TextButton(
             onPressed: () {
-              // Navigate to the EventsPage when this button is pressed
+              //could be more descriptive about the name , we might change it later to yourPostedEvent or something similar
               Navigator.push(
                 context,
                 MaterialPageRoute(builder: (context) => EventsPage()),
@@ -77,7 +83,7 @@ class _MainPageState extends State<MainPage> {
           IconButton(
             icon: Icon(Icons.person),
 
-            // user should be able to go to another navigation page to edit their name after a long press
+            // user should be able to go to another navigation page to edit their name after a long press, We still working on setting up profile so gonna do it later
             onPressed: () {},
           ),
         ],
@@ -118,12 +124,12 @@ class _MainPageState extends State<MainPage> {
                 value: _distance,
                 onChanged: (value) {
                   //we need to add a function over here which would make a call to cloud to show only event specific to the location
-                  //even in start the initial value would be events upto 25km from the current location
+                  //even in start the initial value would be events up to 25km from the current location
                   setState(() {
                     _distance = value;
                   });
                 },
-                activeColor: appTheme.colorScheme.primary, // Color for the active portion
+                activeColor: appTheme.colorScheme.primary,
                 inactiveColor: appTheme.colorScheme.primaryContainer,
               ),
               Padding(
@@ -145,14 +151,14 @@ class _MainPageState extends State<MainPage> {
                     _price = value;
                   });
                 },
-                activeColor: appTheme.colorScheme.primary, // Color for the active portion
+                activeColor: appTheme.colorScheme.primary,
                 inactiveColor: appTheme.colorScheme.primaryContainer,
               ),
             ],
           ),
           Expanded(
             child: StreamBuilder(
-              //should load events whose location is 25 km away from the current lcoation
+              //should load events whose location is 25 km away from the current location but for now it's loading all the events
               stream: FirebaseFirestore.instance.collection('events').snapshots(),
               builder: (context, snapshot) {
                 if (!snapshot.hasData) return Center(child: CircularProgressIndicator());
@@ -186,8 +192,6 @@ class _MainPageState extends State<MainPage> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  // for now let's keep it simple and not add cards, but we should have a gesture where on long press it should navigate to another page which has more detail
-                                  //about events
                                   Text(event?['name'], style:appTheme.textTheme.bodyLarge),
                                   Text(event?['description'], style:appTheme.textTheme.bodyMedium),
                                   Text('Price: \$${event?['price'] }', style:appTheme.textTheme.bodyMedium),
@@ -214,7 +218,7 @@ class _MainPageState extends State<MainPage> {
           children: [
             IconButton(
               icon: Icon(Icons.search),
-              onPressed: () {}, // Leave empty for now
+              onPressed: () {},
             ),
             IconButton(
               icon: Icon(Icons.add),
