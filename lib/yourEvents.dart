@@ -75,7 +75,10 @@ class EventsPage extends StatelessWidget {
                           Text(event?['name'] ?? '', style: TextStyle(fontWeight: FontWeight.bold)),
                           Text(event?['description'] ?? ''),
                           Text('Price: \$${event?['price'] ?? ''}'),
-                           Text('Location: ${event?['location'] ?? ''}' ),
+                           Text( event?.data().containsKey('location') == true
+                               ? 'Location: ${event?['location']}'
+                               : 'Location: N/A',
+                            ),
 
 
 
