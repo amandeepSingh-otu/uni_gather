@@ -11,7 +11,6 @@ Future<void> main() async {
   runApp(MyApp());
 }
 
-
 Future<void> deleteCollection() async {
   FirebaseFirestore firestore = FirebaseFirestore.instance;
 
