@@ -4,6 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'addEventPage.dart';
 import "yourEvents.dart";
 import 'location.dart';
+import "ThemeData/ThemeData.dart";
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -36,10 +37,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'UniGather',
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-        visualDensity: VisualDensity.adaptivePlatformDensity,
-      ),
+      theme: appTheme,
       home: MainPage(),
     );
   }
@@ -61,7 +59,7 @@ class _MainPageState extends State<MainPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('UniGather'),
+        title: Text('UniGather', style:TextStyle(color:appTheme.colorScheme.primary)),
         actions: [
           TextButton( // Icon for events
             onPressed: () {
@@ -70,7 +68,7 @@ class _MainPageState extends State<MainPage> {
                 context,
                 MaterialPageRoute(builder: (context) => EventsPage()),
               );},
-                child:Text('added events'),
+                child:Text('added events', style:TextStyle(color:appTheme.colorScheme.secondary)),
           ),
           IconButton(icon: Icon(Icons.notifications), onPressed: (){}),
 
@@ -107,7 +105,7 @@ class _MainPageState extends State<MainPage> {
                 padding: EdgeInsets.all(8.0),
                 child: Row(
                   children: [
-                    Text('Distance:'),
+                    Text('Distance:', style:TextStyle(color:appTheme.colorScheme.primary)),
                     Spacer(),
                     Text('${_distance.toStringAsFixed(0)} km'),
                   ],
@@ -124,12 +122,14 @@ class _MainPageState extends State<MainPage> {
                     _distance = value;
                   });
                 },
+                activeColor: appTheme.colorScheme.secondary, // Color for the active portion
+                inactiveColor: appTheme.colorScheme.primary,
               ),
               Padding(
                 padding: EdgeInsets.all(8.0),
                 child: Row(
                   children: [
-                    Text('Price:'),
+                    Text('Price:',style:TextStyle(color:appTheme.colorScheme.primary)),
                     Spacer(),
                     Text('\$${_price.toStringAsFixed(0)}'),
                   ],
@@ -144,6 +144,8 @@ class _MainPageState extends State<MainPage> {
                     _price = value;
                   });
                 },
+                activeColor: appTheme.colorScheme.secondary, // Color for the active portion
+                inactiveColor: appTheme.colorScheme.primary,
               ),
             ],
           ),
@@ -199,10 +201,10 @@ class _MainPageState extends State<MainPage> {
                                 children: [
                                   // for now let's keep it simple and not add cards, but we should have a gesture where on long press it should navigate to another page which has more detail
                                   //about events
-                                  Text(event?['name'] ?? '', style: TextStyle(fontWeight: FontWeight.bold)),
-                                  Text(event?['description'] ?? ''),
-                                  Text('Price: \$${event?['price'] ?? ''}'),
-                                  Text('Location: ${event?['location'] ?? ''}' ),
+                                  Text(event?['name'], style: TextStyle(fontWeight: FontWeight.bold, color: appTheme.colorScheme.primary)),
+                                  Text(event?['description'], style: TextStyle( color: appTheme.colorScheme.secondary)),
+                                  Text('Price: \$${event?['price'] }', style: TextStyle( color: appTheme.colorScheme.secondary)),
+                                  Text('Location: ${event?['location']}', style: TextStyle( color: appTheme.colorScheme.secondary) ),
                                 ],
                               ),
                             ),
