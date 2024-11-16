@@ -6,6 +6,7 @@ import 'event.dart';
 import 'location.dart';
 import 'main.dart'; // Make sure to import your main.dart file
 
+
 class EventFormPage extends StatefulWidget {
   const EventFormPage({super.key});
 
@@ -83,7 +84,9 @@ class _EventFormPageState extends State<EventFormPage> {
       appBar: AppBar(
         title: Text('Create Event'),
       ),
-      body: Padding(
+      //chatgpt, how to prevent overflow error in forms. It suggested me to use singleChildScrollView.
+      body: SingleChildScrollView(
+        child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Form(
           key: _formKey,
@@ -170,6 +173,7 @@ class _EventFormPageState extends State<EventFormPage> {
           ),
         ),
       ),
+    ),
     );
   }
 }

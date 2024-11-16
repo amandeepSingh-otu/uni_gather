@@ -69,7 +69,7 @@ class _MainPageState extends State<MainPage> {
                 context,
                 MaterialPageRoute(builder: (context) => EventsPage()),
               );},
-                child:Text('added events', style:TextStyle(color:appTheme.colorScheme.secondary)),
+                child:Text('added events', style:appTheme.textTheme.bodyLarge),
           ),
           IconButton(icon: Icon(Icons.notifications), onPressed: (){}),
 
@@ -106,7 +106,7 @@ class _MainPageState extends State<MainPage> {
                 padding: EdgeInsets.all(8.0),
                 child: Row(
                   children: [
-                    Text('Distance:', style:TextStyle(color:appTheme.colorScheme.primary)),
+                    Text('Distance:', style:appTheme.textTheme.bodyLarge),
                     Spacer(),
                     Text('${_distance.toStringAsFixed(0)} km'),
                   ],
@@ -123,12 +123,14 @@ class _MainPageState extends State<MainPage> {
                     _distance = value;
                   });
                 },
+                activeColor: appTheme.colorScheme.primary, // Color for the active portion
+                inactiveColor: appTheme.colorScheme.primaryContainer,
               ),
               Padding(
                 padding: EdgeInsets.all(8.0),
                 child: Row(
                   children: [
-                    Text('Price:',style:TextStyle(color:appTheme.colorScheme.primary)),
+                    Text('Price:',style:appTheme.textTheme.bodyLarge),
                     Spacer(),
                     Text('\$${_price.toStringAsFixed(0)}'),
                   ],
@@ -143,8 +145,8 @@ class _MainPageState extends State<MainPage> {
                     _price = value;
                   });
                 },
-                activeColor: appTheme.colorScheme.secondary, // Color for the active portion
-                inactiveColor: appTheme.colorScheme.primary,
+                activeColor: appTheme.colorScheme.primary, // Color for the active portion
+                inactiveColor: appTheme.colorScheme.primaryContainer,
               ),
             ],
           ),
@@ -160,39 +162,25 @@ class _MainPageState extends State<MainPage> {
                   itemBuilder: (context, index) {
                     var event = events?[index];
                     return Card(
+                      color: appTheme.colorScheme.surface,
+                      elevation: 10,
                       margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       child: Padding(
                         padding: EdgeInsets.all(16),
                         child: Row(
                           children: [
-                            // Image box on the left
-                            if (event?.data().containsKey('imageUrl') == true &&
-                                event?['imageUrl'] != null &&
-                                event?['imageUrl'].isNotEmpty)
                               Container(
-                                width: 100,
-                                height: 100,
-                                margin: EdgeInsets.only(right: 16),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(8),
-                                  color: Colors.grey[200],
-                                  image: DecorationImage(
-                                    image: NetworkImage(event?['imageUrl']),
-                                    fit: BoxFit.cover,
+                                  width: 100,
+                                  height: 100,
+                                  margin: EdgeInsets.only(right: 16),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(8),
+                                    color: Colors.grey[200],
+                                    image: DecorationImage(
+                                      image: NetworkImage(event?['imageUrl']),
+                                      fit: BoxFit.cover,
                                   ),
                                 ),
-                              )
-                              // If no image or doesn't load, show placeholder
-                            else
-                              Container(
-                                width: 100,
-                                height: 100,
-                                margin: EdgeInsets.only(right: 16),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(8),
-                                  color: Colors.grey[200],
-                                ),
-                                child: Icon(Icons.image_not_supported, color: Colors.grey),
                               ),
                             Expanded(
                               child: Column(
@@ -200,10 +188,10 @@ class _MainPageState extends State<MainPage> {
                                 children: [
                                   // for now let's keep it simple and not add cards, but we should have a gesture where on long press it should navigate to another page which has more detail
                                   //about events
-                                  Text(event?['name'], style: TextStyle(fontWeight: FontWeight.bold, color: appTheme.colorScheme.primary)),
-                                  Text(event?['description'], style: TextStyle( color: appTheme.colorScheme.secondary)),
-                                  Text('Price: \$${event?['price'] }', style: TextStyle( color: appTheme.colorScheme.secondary)),
-                                  Text('Location: ${event?['location']}', style: TextStyle( color: appTheme.colorScheme.secondary) ),
+                                  Text(event?['name'], style:appTheme.textTheme.bodyLarge),
+                                  Text(event?['description'], style:appTheme.textTheme.bodyMedium),
+                                  Text('Price: \$${event?['price'] }', style:appTheme.textTheme.bodyMedium),
+                                  Text('Location: ${event?['location']}', style:appTheme.textTheme.bodyMedium),
                                 ],
                               ),
                             ),
@@ -219,6 +207,8 @@ class _MainPageState extends State<MainPage> {
         ],
       ),
       bottomNavigationBar: BottomAppBar(
+        color:appTheme.colorScheme.surface,
+        elevation: 10,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
