@@ -12,6 +12,7 @@ Future<void> main() async {
   runApp(MyApp());
 }
 
+
 Future<void> deleteCollection() async {
   FirebaseFirestore firestore = FirebaseFirestore.instance;
 
@@ -122,8 +123,6 @@ class _MainPageState extends State<MainPage> {
                     _distance = value;
                   });
                 },
-                activeColor: appTheme.colorScheme.secondary, // Color for the active portion
-                inactiveColor: appTheme.colorScheme.primary,
               ),
               Padding(
                 padding: EdgeInsets.all(8.0),

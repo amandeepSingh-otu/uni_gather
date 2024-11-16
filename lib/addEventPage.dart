@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:image_picker/image_picker.dart';
+import 'dart:io';
 import 'event.dart';
 import 'location.dart';
+import 'main.dart'; // Make sure to import your main.dart file
 
 class EventFormPage extends StatefulWidget {
   const EventFormPage({super.key});
@@ -14,27 +17,37 @@ class _EventFormPageState extends State<EventFormPage> {
   final _formKey = GlobalKey<FormState>();
   String _eventName = '';
   String _description = '';
-  DateTime _eventDate=DateTime.now();
+  DateTime _eventDate = DateTime.now();
   double _latitude = 0;
   double _longitude = 0;
   double _price = 0;
   String _imageURL = '';
- String _location ='';
-  final String _profileId = 'currentUserId';  // Replace this with actual user profile ID logic
-
+  String _location = '';
+  final String _profileId = 'currentUserId';
+  File? _imageFile;
 
   @override
   Widget build(BuildContext context) {
+    Future<void> pickImage() async {
+      final pickedFile = await ImagePicker().pickImage(source: ImageSource.gallery);
+      if (pickedFile != null) {
+        setState(() {
+          _imageFile = File(pickedFile.path);
+        });
+      }
+    }
+
     Future<bool> validateAddress(String address) async {
       final coordinates = await getCoordinates(address);
       if (coordinates.isNotEmpty) {
         _latitude = coordinates[0];
         _longitude = coordinates[1];
-        return true; // Address is valid
+        return true;
       } else {
-        return false; // Address is invalid
+        return false;
       }
     }
+
     Future<void> selectDate(BuildContext context) async {
       final DateTime? picked = await showDatePicker(
         context: context,
@@ -49,7 +62,6 @@ class _EventFormPageState extends State<EventFormPage> {
         });
       }
     }
-
 
     void showInvalidAddressAlert(BuildContext context) {
       showDialog(
@@ -66,8 +78,6 @@ class _EventFormPageState extends State<EventFormPage> {
         ),
       );
     }
-
-
 
     return Scaffold(
       appBar: AppBar(
@@ -92,7 +102,6 @@ class _EventFormPageState extends State<EventFormPage> {
               TextFormField(
                 decoration: InputDecoration(labelText: 'Location'),
                 onChanged: (value) => _location = value,
-                  // Update the location value as the user types
                 validator: (value) {
                   if (value == null || value.isEmpty) {
                     return 'Please enter a location';
@@ -100,8 +109,6 @@ class _EventFormPageState extends State<EventFormPage> {
                   return null;
                 },
               ),
-
-
               TextFormField(
                 decoration: InputDecoration(labelText: 'Price'),
                 keyboardType: TextInputType.number,
@@ -109,7 +116,7 @@ class _EventFormPageState extends State<EventFormPage> {
                 validator: (value) => value!.isEmpty ? 'Please enter price' : null,
               ),
               TextFormField(
-                decoration: InputDecoration(labelText: 'Image URL'), // Input for image URL
+                decoration: InputDecoration(labelText: 'Image URL'),
                 onChanged: (value) => _imageURL = value,
                 validator: (value) => value!.isEmpty ? 'Please enter image URL' : null,
               ),
@@ -117,29 +124,26 @@ class _EventFormPageState extends State<EventFormPage> {
                 decoration: InputDecoration(
                   labelText: 'Event Date',
                 ),
-                readOnly: true,  // Make the field read-only to trigger the date picker
-                onTap: () => selectDate(context), // Open the date picker when tapped
-                validator: (value) => _eventDate==DateTime.now() ? 'Please select an event date' : null,
+                readOnly: true,
+                onTap: () => selectDate(context),
+                validator: (value) => _eventDate == DateTime.now() ? 'Please select an event date' : null,
               ),
-
-
-
-
-
-
-
+              ElevatedButton(
+                onPressed: pickImage,
+                child: Text('Pick Image from Gallery'),
+              ),
+              if (_imageFile != null)
+                Image.file(_imageFile!, height: 100, width: 100),
               SizedBox(height: 20),
               ElevatedButton(
                 onPressed: () async {
                   if (_formKey.currentState!.validate()) {
-                    _eventDate = DateTime.now(); // Use a DateTime picker in the future for actual event date
-                    // Check the final address validation
+                    _eventDate = DateTime.now();
                     final enteredAddress = _location;
                     bool isValid = await validateAddress(enteredAddress);
                     if (!isValid) {
                       showInvalidAddressAlert(context);
-                    }
-                    else {
+                    } else {
                       EventData eventData = EventData(
                         name: _eventName,
                         description: _description,
@@ -148,11 +152,15 @@ class _EventFormPageState extends State<EventFormPage> {
                         longitude: _longitude,
                         price: _price,
                         profileId: _profileId,
+                        imageUrl: _imageFile != null ? _imageFile!.path : _imageURL,
                         location: _location,
                       );
-                      Navigator.pop(context);
-                      await FirebaseFirestore.instance.collection('events').add(
-                          eventData.toMap());
+                      await FirebaseFirestore.instance.collection('events').add(eventData.toMap());
+                      Navigator.pushAndRemoveUntil(
+                        context,
+                        MaterialPageRoute(builder: (context) => MainPage()),
+                            (Route<dynamic> route) => false,
+                      );
                     }
                   }
                 },
@@ -165,5 +173,3 @@ class _EventFormPageState extends State<EventFormPage> {
     );
   }
 }
-
-
