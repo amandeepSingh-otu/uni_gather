@@ -20,8 +20,7 @@ class _EventFormPageState extends State<EventFormPage> {
   double _price = 0;
   String _imageURL = '';
  String _location ='';
-  final String _profileId = 'currentUserId';// Replace this with actual user profile ID logic
-  String _formattedDate = '';
+  final String _profileId = 'currentUserId';  // Replace this with actual user profile ID logic
 
 
   @override
@@ -47,7 +46,6 @@ class _EventFormPageState extends State<EventFormPage> {
       if (picked != null && picked != _eventDate) {
         setState(() {
           _eventDate = picked;
-          _formattedDate = '${_eventDate.toLocal()}'.split(' ')[0];
         });
       }
     }
@@ -121,16 +119,12 @@ class _EventFormPageState extends State<EventFormPage> {
                 ),
                 readOnly: true,  // Make the field read-only to trigger the date picker
                 onTap: () => selectDate(context), // Open the date picker when tapped
-                validator:(value) {
-                     if (_formattedDate.isEmpty) {
-                      return 'Please select an event date';
-                      }
-                     return null;
-                    },
-
-
-
+                validator: (value) => _eventDate==DateTime.now() ? 'Please select an event date' : null,
               ),
+
+
+
+
 
 
 
