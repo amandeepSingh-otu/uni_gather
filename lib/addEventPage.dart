@@ -6,7 +6,6 @@ import 'dart:io';
 import 'event.dart';
 import 'location.dart';
 import 'main.dart';
-import 'notif_handeling.dart';
 
 class EventFormPage extends StatefulWidget {
   const EventFormPage({super.key});
@@ -27,7 +26,6 @@ class _EventFormPageState extends State<EventFormPage> {
   String _location = '';
   final String _profileId = 'currentUserId';
   File? _imageFile;
-  final NotifHandling _notifHandling = NotifHandling(); // Initialize notification handler
 
   @override
   Widget build(BuildContext context) {
@@ -152,6 +150,7 @@ class _EventFormPageState extends State<EventFormPage> {
               ElevatedButton(
                 onPressed: () async {
                   if (_formKey.currentState!.validate()) {
+                    _eventDate = DateTime.now();
                     final enteredAddress = _location;
                     bool isValid = await validateAddress(enteredAddress);
                     if (!isValid) {
@@ -172,8 +171,7 @@ class _EventFormPageState extends State<EventFormPage> {
                         imageUrl: imageUrl ?? _imageURL,
                         location: _location,
                       );
-                      DocumentReference eventRef = await FirebaseFirestore.instance.collection('events').add(eventData.toMap());
-                      await _notifHandling.scheduleEventNotifications(eventRef.id, _profileId); // Schedule notifications
+                      await FirebaseFirestore.instance.collection('events').add(eventData.toMap());
                       Navigator.pushAndRemoveUntil(
                         context,
                         MaterialPageRoute(builder: (context) => MainPage()),
