@@ -40,11 +40,12 @@ Future<void> deleteCollection() async {
 
 
 class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'UniGather',
-      theme: appTheme,
       home: StreamBuilder<User?>(
         stream: FirebaseAuth.instance.authStateChanges(),
         builder: (context, snapshot) {
@@ -52,9 +53,10 @@ class MyApp extends StatelessWidget {
             return Center(child: CircularProgressIndicator());
           }
           if (snapshot.hasData) {
-            return MainPage();
+            return MainPage(); // User is logged in
+          } else {
+            return LoginPage(); // User is not logged in
           }
-          return LoginPage();
         },
       ),
     );
@@ -89,7 +91,22 @@ class _MainPageState extends State<MainPage> {
               );},
                 child:Text('added events', style:appTheme.textTheme.bodyLarge),
           ),
-          IconButton(icon: Icon(Icons.notifications), onPressed: (){}),
+          IconButton(icon: Icon(Icons.notifications),
+              onPressed: (){}
+          ),
+          IconButton(
+            icon: Icon(Icons.logout),
+            onPressed: () async {
+              // Sign out the user
+              await FirebaseAuth.instance.signOut();
+
+              // Navigate to the LoginPage after logging out
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (context) => LoginPage()),
+              );
+            },
+          ),
 
 
           IconButton(
