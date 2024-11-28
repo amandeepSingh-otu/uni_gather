@@ -22,7 +22,7 @@ class _LoginPageState extends State<LoginPage> {
       return username; // It's an email, return as-is
     }
 
-    // Otherwise, query Firestore for username
+
     final querySnapshot = await FirebaseFirestore.instance
         .collection('profiles')
         .where('username', isEqualTo: username)

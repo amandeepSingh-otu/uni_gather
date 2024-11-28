@@ -7,6 +7,7 @@ import "yourEvents.dart";
 import 'location.dart';
 import "ThemeData/ThemeData.dart";
 import "loginPage.dart";
+import "signupPage.dart";
 
 
 /*
@@ -41,11 +42,11 @@ Future<void> deleteCollection() async {
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
-
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'UniGather',
+      theme: appTheme,
       home: StreamBuilder<User?>(
         stream: FirebaseAuth.instance.authStateChanges(),
         builder: (context, snapshot) {
@@ -53,12 +54,14 @@ class MyApp extends StatelessWidget {
             return Center(child: CircularProgressIndicator());
           }
           if (snapshot.hasData) {
-            return MainPage(); // User is logged in
-          } else {
-            return LoginPage(); // User is not logged in
+            return MainPage();
           }
+          return LoginPage();
         },
       ),
+      routes: {
+        '/signup': (context) => SignUpPage(), // Define the SignUpPage route
+      },
     );
   }
 }
