@@ -36,6 +36,7 @@ dependencies:
   path_provider: ^2.1.5 #helper package used by database helper class to get the database file
   geolocator: ^13.0.2
   geocoding: ^3.0.0
+  firebase_auth: any
 
 
   # The following adds the Cupertino Icons font to your application.
