@@ -67,7 +67,7 @@ class _SignUpPageState extends State<SignUpPage> {
         // Navigate to MainPage after successful sign-up
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (context) => MainPage()),
+          MaterialPageRoute(builder: (context) => MainPage(username: _usernameController.text.trim(),)),
         );
       }
     } catch (e) {

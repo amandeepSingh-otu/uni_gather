@@ -9,7 +9,9 @@ import 'main.dart';
 
 
 class EventFormPage extends StatefulWidget {
-  const EventFormPage({super.key});
+  final dynamic username;
+
+  const EventFormPage({super.key, required this.username});
 
   @override
   _EventFormPageState createState() => _EventFormPageState();
@@ -169,7 +171,7 @@ class _EventFormPageState extends State<EventFormPage> {
                       await FirebaseFirestore.instance.collection('events').add(eventData.toMap());
                       Navigator.pushAndRemoveUntil(
                         context,
-                        MaterialPageRoute(builder: (context) => MainPage()),
+                        MaterialPageRoute(builder: (context) => MainPage(username: widget.username,)),
                             (Route<dynamic> route) => false,
                       );
                     }

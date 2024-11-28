@@ -54,7 +54,8 @@ class MyApp extends StatelessWidget {
             return Center(child: CircularProgressIndicator());
           }
           if (snapshot.hasData) {
-            return MainPage();
+            String username = FirebaseAuth.instance.currentUser?.displayName ?? 'User';
+            return MainPage(username: username);
           }
           return LoginPage();
         },
@@ -68,7 +69,8 @@ class MyApp extends StatelessWidget {
 
 
 class MainPage extends StatefulWidget {
-  const MainPage({super.key});
+  final dynamic username;
+  const MainPage({super.key, required this.username});
 
   @override
   _MainPageState createState() => _MainPageState();
@@ -112,12 +114,14 @@ class _MainPageState extends State<MainPage> {
           ),
 
 
-          IconButton(
-            icon: Icon(Icons.person),
-
-            // user should be able to go to another navigation page to edit their name after a long press, We still working on setting up profile so gonna do it later
-            onPressed: () {},
-          ),
+                Tooltip(
+                message: widget.username,  // The tooltip message that will appear
+                child: IconButton(
+                icon: Icon(Icons.person),
+                onPressed: () {
+                // Handle the normal tap here
+                },
+          )),
         ],
       ),
       body: Column(
@@ -257,7 +261,7 @@ class _MainPageState extends State<MainPage> {
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => EventFormPage()),
+                  MaterialPageRoute(builder: (context) => EventFormPage(username:widget.username)),
                 );
               },
             ),
