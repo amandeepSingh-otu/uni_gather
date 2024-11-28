@@ -1,31 +1,68 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'main.dart';
 
 class LoginPage extends StatefulWidget {
+  const LoginPage({super.key});
+
   @override
   _LoginPageState createState() => _LoginPageState();
 }
 
 class _LoginPageState extends State<LoginPage> {
-  final FirebaseAuth _auth = FirebaseAuth.instance;
-  final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _passwordController = TextEditingController();
+  final _usernameOrEmailController = TextEditingController();
+  final _passwordController = TextEditingController();
+
   bool _isLoading = false;
 
-  void _login() async {
+  Future<String?> _getEmailFromUsername(String username) async {
+    // Check if input is an email format
+    if (username.contains('@')) {
+      return username; // It's an email, return as-is
+    }
+
+    // Otherwise, query Firestore for username
+    final querySnapshot = await FirebaseFirestore.instance
+        .collection('profiles')
+        .where('username', isEqualTo: username)
+        .get();
+
+    if (querySnapshot.docs.isNotEmpty) {
+      return querySnapshot.docs.first['email'];
+    }
+    return null; // No email found for the username
+  }
+
+  Future<void> _login() async {
     setState(() {
       _isLoading = true;
     });
 
     try {
-      await _auth.signInWithEmailAndPassword(
-        email: _emailController.text.trim(),
+      // Get email from username or use email directly
+      String? email = await _getEmailFromUsername(_usernameOrEmailController.text.trim());
+      if (email == null) {
+        throw FirebaseAuthException(
+          code: 'user-not-found',
+          message: 'No user found for the provided username or email.',
+        );
+      }
+
+      // Authenticate user
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: email,
         password: _passwordController.text.trim(),
       );
+
+      // Navigate to MainPage after successful login
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (context) => MainPage()),
+      );
+    } on FirebaseAuthException catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Login failed: ${e.message}')),
       );
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -38,76 +75,40 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
-  void _signup() async {
-    setState(() {
-      _isLoading = true;
-    });
-
-    try {
-      await _auth.createUserWithEmailAndPassword(
-        email: _emailController.text.trim(),
-        password: _passwordController.text.trim(),
-      );
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Signup successful! You can now log in.')),
-      );
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Signup failed: ${e.toString()}')),
-      );
-    } finally {
-      setState(() {
-        _isLoading = false;
-      });
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Login'),
-      ),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              TextField(
-                controller: _emailController,
-                decoration: InputDecoration(
-                  labelText: 'Email',
-                  border: OutlineInputBorder(),
-                ),
-                keyboardType: TextInputType.emailAddress,
-              ),
-              SizedBox(height: 16),
-              TextField(
-                controller: _passwordController,
-                decoration: InputDecoration(
-                  labelText: 'Password',
-                  border: OutlineInputBorder(),
-                ),
-                obscureText: true,
-              ),
-              SizedBox(height: 16),
-              _isLoading
-                  ? CircularProgressIndicator()
-                  : Column(
-                children: [
-                  ElevatedButton(
-                    onPressed: _login,
-                    child: Text('Login'),
-                  ),
-                  TextButton(
-                    onPressed: _signup,
-                    child: Text('Sign Up'),
-                  ),
-                ],
-              ),
-            ],
-          ),
+      appBar: AppBar(title: Text('Login')),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            TextField(
+              controller: _usernameOrEmailController,
+              decoration: InputDecoration(labelText: 'Username or Email'),
+            ),
+            SizedBox(height: 16),
+            TextField(
+              controller: _passwordController,
+              decoration: InputDecoration(labelText: 'Password'),
+              obscureText: true,
+            ),
+            SizedBox(height: 16),
+            _isLoading
+                ? CircularProgressIndicator()
+                : ElevatedButton(
+              onPressed: _login,
+              child: Text('Login'),
+            ),
+            TextButton(
+              onPressed: () {
+                // Navigate to SignUpPage (if needed)
+                Navigator.pushNamed(context, '/signup');
+              },
+              child: Text('Sign Up'),
+            ),
+          ],
         ),
       ),
     );
