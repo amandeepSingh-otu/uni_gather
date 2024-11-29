@@ -54,12 +54,28 @@ class _LoginPageState extends State<LoginPage> {
         email: email,
         password: _passwordController.text.trim(),
       );
+      // Fetch username from Firestore using the email
+      final doc = await FirebaseFirestore.instance
+          .collection('profiles')
+          .where('email', isEqualTo: email)
+          .limit(1)
+          .get();
 
-      // Navigate to MainPage after successful login
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => MainPage()),
-      );
+      if (doc.docs.isNotEmpty) {
+        // Get the username from the Firestore document
+        String id = doc.docs.first['id'];
+
+        // Navigate to MainPage after successful login and pass the username
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => MainPage(id:id)),
+        );
+      } else {
+        // Handle case where username is not found in Firestore
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('User profile not found.')),
+        );
+      }
     } on FirebaseAuthException catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Login failed: ${e.message}')),

@@ -2,7 +2,21 @@
 
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'dart:math';
+import 'package:geolocator/geolocator.dart';
 
+
+Position? _cachedPosition;
+
+Future<Position> getCachedPosition() async {
+  if (_cachedPosition != null) {
+    return _cachedPosition!;
+  }
+  _cachedPosition = await Geolocator.getCurrentPosition(
+    desiredAccuracy: LocationAccuracy.high,
+  );
+  return _cachedPosition!;
+}
 
 Future<List> getCoordinates(String address) async {
   final apiKey = "AIzaSyCTxw759gV1fkaNvzY0gR0F9mF-aioLU4o";
@@ -33,3 +47,65 @@ Future<List> getCoordinates(String address) async {
     }
   return [];
 }
+
+//Chatgpt, Write a function to given dimension of bounding box for given lat, lan and radius
+//bounding box basically make it easier to get some events, we can measure distance between them later
+
+Future<Map<String, double>> calculateBoundingBox(
+  double radiusInKm,
+) async {
+  Position? currentPosition = await getCachedPosition();
+  double? latitude= currentPosition?.latitude;
+  double? longitude= currentPosition?.longitude;
+  const double earthRadius = 6371.0;
+  // Convert latitude and longitude from degrees to radians
+  double lat = latitude! * (pi / 180);
+  double lon = longitude! * (pi / 180);
+
+  // Radius of the bounding box in radians
+  double radiusInRadians = radiusInKm / earthRadius;
+
+  // Calculate min and max latitudes
+  double minLat = lat - radiusInRadians;
+  double maxLat = lat + radiusInRadians;
+
+  // Calculate min and max longitudes
+  double minLon = lon - asin(sin(radiusInRadians) / cos(lat));
+  double maxLon = lon + asin(sin(radiusInRadians) / cos(lat));
+
+  // Convert the results back to degrees
+  return {
+    "minLat": minLat * (180 / pi),
+    "maxLat": maxLat * (180 / pi),
+    "minLon": minLon * (180 / pi),
+    "maxLon": maxLon * (180 / pi),
+  };
+}
+
+Future<void> requestLocationPermission() async {
+  LocationPermission permission = await Geolocator.checkPermission();
+
+  if (permission == LocationPermission.denied) {
+    // Request permission if it's currently denied
+    permission = await Geolocator.requestPermission();
+    if (permission == LocationPermission.denied) {
+      // If still denied, throw an exception or handle appropriately
+      throw Exception('Location permissions are denied');
+    }
+  }
+
+  if (permission == LocationPermission.deniedForever) {
+    // Permissions are permanently denied
+    // You need to redirect the user to the app settings
+    throw Exception(
+        'Location permissions are permanently denied. Please enable them in settings.');
+  }
+
+  if (permission == LocationPermission.whileInUse ||
+      permission == LocationPermission.always) {
+    // Permissions are granted
+    print('Location permissions granted.');
+  }
+}
+
+

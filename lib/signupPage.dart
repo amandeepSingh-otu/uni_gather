@@ -64,11 +64,12 @@ class _SignUpPageState extends State<SignUpPage> {
         // Save the profile to Firestore
         await profile.saveToFirestore();
 
-        // Navigate to MainPage after successful sign-up
-        Navigator.pushReplacement(
+        Navigator.pushAndRemoveUntil(
           context,
-          MaterialPageRoute(builder: (context) => MainPage()),
+          MaterialPageRoute(builder: (context) => MainPage(id:user.uid)),
+              (route) => false,  // Removes all previous routes from the stack
         );
+
       }
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(

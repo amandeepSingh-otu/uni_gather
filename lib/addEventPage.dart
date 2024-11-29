@@ -3,13 +3,15 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
-import 'event.dart';
+import 'EventData.dart';
 import 'location.dart';
 import 'main.dart';
 
 
 class EventFormPage extends StatefulWidget {
-  const EventFormPage({super.key});
+  final dynamic id;
+
+  const EventFormPage({super.key, required this.id});
 
   @override
   _EventFormPageState createState() => _EventFormPageState();
@@ -26,8 +28,8 @@ class _EventFormPageState extends State<EventFormPage> {
   String _imageURL = '';
   String _location = '';
   //the user who posted it should be linked the event but we haven't finished working on it yet
-  final String _profileId = 'currentUserId';
   File? _imageFile;
+  String username='unknown';
 
   @override
   Widget build(BuildContext context) {
@@ -85,6 +87,26 @@ class _EventFormPageState extends State<EventFormPage> {
           ],
         ),
       );
+    }
+    // Automatically fetches the username when the object is created
+    Future<void> fetchUsername() async {
+      try {
+        // Fetch the user profile from Firestore using the UID
+        DocumentSnapshot profileSnapshot = await FirebaseFirestore.instance
+            .collection('profiles')
+            .doc(widget.id)
+            .get();
+
+        if (profileSnapshot.exists) {
+          // Set the username if profile exists
+          username = profileSnapshot['username'] ?? 'Unknown';
+        } else {
+          username = 'Unknown'; // Default to 'Unknown' if the user profile does not exist
+        }
+      } catch (e) {
+        username = 'Unknown'; // Default if there's an error fetching the username
+        print("Error fetching username: $e");
+      }
     }
 
     return Scaffold(
@@ -152,6 +174,7 @@ class _EventFormPageState extends State<EventFormPage> {
                     _eventDate = DateTime.now();
                     final enteredAddress = _location;
                     bool isValid = await validateAddress(enteredAddress);
+                    await fetchUsername();
                     if (!isValid) {
                       showInvalidAddressAlert(context);
                     } else {
@@ -162,14 +185,15 @@ class _EventFormPageState extends State<EventFormPage> {
                         latitude: _latitude,
                         longitude: _longitude,
                         price: _price,
-                        profileId: _profileId,
                         imageUrl: _imageFile != null ? _imageFile!.path : _imageURL,
                         location: _location,
+                        uid: widget.id,
+                        username:username,
                       );
                       await FirebaseFirestore.instance.collection('events').add(eventData.toMap());
                       Navigator.pushAndRemoveUntil(
                         context,
-                        MaterialPageRoute(builder: (context) => MainPage()),
+                        MaterialPageRoute(builder: (context) => MainPage(id:widget.id)),
                             (Route<dynamic> route) => false,
                       );
                     }

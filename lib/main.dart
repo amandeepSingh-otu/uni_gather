@@ -2,13 +2,14 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:geolocator/geolocator.dart';
 import 'addEventPage.dart';
 import "yourEvents.dart";
 import 'location.dart';
 import "ThemeData/ThemeData.dart";
 import "loginPage.dart";
 import "signupPage.dart";
-
+import 'editprofilepage.dart';
 
 /*
  *  There are two slider which should filter the data to see specific events, I am working on it for now
@@ -24,6 +25,10 @@ import "signupPage.dart";
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
+  FirebaseFirestore.instance.settings = const Settings(
+    cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
+  );
+  FirebaseFirestore.instance.settings = const Settings(persistenceEnabled: true);
   runApp(MyApp());
 }
 
@@ -42,6 +47,7 @@ Future<void> deleteCollection() async {
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -53,9 +59,16 @@ class MyApp extends StatelessWidget {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return Center(child: CircularProgressIndicator());
           }
+
           if (snapshot.hasData) {
-            return MainPage();
+            // Fetch the user ID from FirebaseAuth
+            String userId = snapshot.data!.uid;
+
+            // Pass userId to MainPage
+            return MainPage(id: userId);
           }
+
+          // If no user is signed in, show LoginPage
           return LoginPage();
         },
       ),
@@ -66,9 +79,10 @@ class MyApp extends StatelessWidget {
   }
 }
 
-
 class MainPage extends StatefulWidget {
-  const MainPage({super.key});
+  dynamic id;
+
+  MainPage({super.key, this.id});
 
   @override
   _MainPageState createState() => _MainPageState();
@@ -78,46 +92,131 @@ class _MainPageState extends State<MainPage> {
   //these two variable are for the slider on the app
   double _distance = 50;
   double _price = 10;
+  Map<String, double>? _boundingBox;
+  @override
+  void initState() {
+    super.initState();
+    // Request permission when the HomePage is loaded
+    requestLocationPermission().then((_) {
+      print("Location permission granted!");
+    }).catchError((e) {
+      print("Location permission error: $e");
+      Future.delayed(Duration.zero, () async {
+        Map<String, double> initialBoundingBox = await calculateBoundingBox(_distance);
+        setState(() {
+          _boundingBox = initialBoundingBox;
+        });
+      });
 
+    });
+
+
+  }
   @override
   Widget build(BuildContext context) {
+
+
     return Scaffold(
       appBar: AppBar(
         title: Text('UniGather', style:TextStyle(color:appTheme.colorScheme.primary)),
         actions: [
-          TextButton(
-            onPressed: () {
-              //could be more descriptive about the name , we might change it later to yourPostedEvent or something similar
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => EventsPage()),
-              );},
-                child:Text('added events', style:appTheme.textTheme.bodyLarge),
-          ),
           IconButton(icon: Icon(Icons.notifications),
               onPressed: (){}
           ),
           IconButton(
             icon: Icon(Icons.logout),
             onPressed: () async {
-              // Sign out the user
-              await FirebaseAuth.instance.signOut();
-
-              // Navigate to the LoginPage after logging out
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => LoginPage()),
+              // Show confirmation dialog
+              bool? confirmSignOut = await showDialog<bool>(
+                context: context,
+                builder: (BuildContext context) {
+                  return AlertDialog(
+                    title: Text('Confirm Sign Out'),
+                    content: Text('Are you sure you want to sign out?'),
+                    actions: <Widget>[
+                      TextButton(
+                        child: Text('No'),
+                        onPressed: () {
+                          Navigator.of(context).pop(false);
+                        },
+                      ),
+                      TextButton(
+                        child: Text('Yes'),
+                        onPressed: () {
+                          Navigator.of(context).pop(true);
+                        },
+                      ),
+                    ],
+                  );
+                },
               );
+
+              // If user confirms, proceed with sign out
+              if (confirmSignOut == true) {
+                await FirebaseAuth.instance.signOut();
+
+                // Navigate to the LoginPage after logging out
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(builder: (context) => LoginPage()),
+                );
+              }
             },
           ),
 
+          PopupMenuButton<String>(
+            icon: Icon(Icons.person), // Profile Icon
+            onSelected: (value) {
+              switch (value) {
+                case 'profile':
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => ProfileEditPage()), // Navigate to profile page
+                  );
+                  break;
+                case 'added_events':
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => EventsPage()), // Navigate to added events page
+                  );
+                  break;
+                case 'registered_events':
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => EventsPage()), // Navigate to registered events page
+                  );
+                  break;
+              }
+              setState(() {
+              });
+            },
+            itemBuilder: (BuildContext context) => [
+              PopupMenuItem(
+                value: 'profile',
+                child: ListTile(
+                  leading: Icon(Icons.account_circle),
+                  title: Text('Profile'),
+                ),
+              ),
+              PopupMenuItem(
+                value: 'added_events',
+                child: ListTile(
+                  leading: Icon(Icons.event_note),
+                  title: Text('Added Events'),
+                ),
+              ),
+              PopupMenuItem(
+                value: 'registered_events',
+                child: ListTile(
+                  leading: Icon(Icons.event_available),
+                  title: Text('Registered Events'),
+                ),
+              ),
+            ],
+          )
 
-          IconButton(
-            icon: Icon(Icons.person),
 
-            // user should be able to go to another navigation page to edit their name after a long press, We still working on setting up profile so gonna do it later
-            onPressed: () {},
-          ),
+
         ],
       ),
       body: Column(
@@ -129,7 +228,7 @@ class _MainPageState extends State<MainPage> {
                 Expanded(
                   child: TextField(
                     decoration: InputDecoration(
-                      hintText: 'Search for event using name',
+                      hintText: "Search for events by name",
                       prefixIcon: Icon(Icons.search),
                       border: OutlineInputBorder(),
                     ),
@@ -154,11 +253,14 @@ class _MainPageState extends State<MainPage> {
                 min: 1,
                 max: 500,
                 value: _distance,
-                onChanged: (value) {
+                onChanged: (value) async {
                   //we need to add a function over here which would make a call to cloud to show only event specific to the location
                   //even in start the initial value would be events up to 25km from the current location
+                  print("hello fgf");
+                  Map<String, double> initialBoundingBox = await calculateBoundingBox(value);
                   setState(() {
-                    _distance = value;
+                    _distance= value;
+                    _boundingBox = initialBoundingBox;
                   });
                 },
                 activeColor: appTheme.colorScheme.primary,
@@ -176,7 +278,7 @@ class _MainPageState extends State<MainPage> {
               ),
               Slider(
                 min: 1,
-                max: 100,
+                max: 5000,
                 value: _price,
                 onChanged: (value) {
                   setState(() {
@@ -191,7 +293,16 @@ class _MainPageState extends State<MainPage> {
           Expanded(
             child: StreamBuilder(
               //should load events whose location is 25 km away from the current location but for now it's loading all the events
-              stream: FirebaseFirestore.instance.collection('events').snapshots(),
+
+              stream: FirebaseFirestore.instance
+                  .collection('events')
+                  .where('latitude', isGreaterThanOrEqualTo: _boundingBox?['minLat'])
+                  .where('latitude', isLessThanOrEqualTo: _boundingBox?['maxLat'])
+                  .where('longitude', isGreaterThanOrEqualTo: _boundingBox?['minLon'])
+                  .where('longitude', isLessThanOrEqualTo: _boundingBox?['maxLon'])
+                  .where('price', isLessThanOrEqualTo: _price)
+                  .limit(10)// Filter events with price less than or equal to _price
+                  .snapshots(),
               builder: (context, snapshot) {
                 if (!snapshot.hasData) return Center(child: CircularProgressIndicator());
                 final events = snapshot.data?.docs;
@@ -228,6 +339,7 @@ class _MainPageState extends State<MainPage> {
                                   Text(event?['description'], style:appTheme.textTheme.bodyMedium),
                                   Text('Price: \$${event?['price'] }', style:appTheme.textTheme.bodyMedium),
                                   Text('Location: ${event?['location']}', style:appTheme.textTheme.bodyMedium),
+                                  Text('Posted by: ${event?['username']}', style:appTheme.textTheme.bodyMedium)
                                 ],
                               ),
                             ),
@@ -257,7 +369,7 @@ class _MainPageState extends State<MainPage> {
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => EventFormPage()),
+                  MaterialPageRoute(builder: (context) => EventFormPage(id:widget.id)),
                 );
               },
             ),
