@@ -43,6 +43,15 @@ class _EventFormPageState extends State<EventFormPage> {
       }
     }
 
+    Future<void> pickImageFromCamera() async {
+      final pickedFile = await ImagePicker().pickImage(source: ImageSource.camera);
+      if (pickedFile != null) {
+        setState(() {
+          _imageFile = File(pickedFile.path);
+        });
+      }
+    }
+
     //Amandeep Singh, it checks if the entered address exist, show alert box if it doesn't
     Future<bool> validateAddress(String address) async {
       final coordinates = await getCoordinates(address);
@@ -150,7 +159,6 @@ class _EventFormPageState extends State<EventFormPage> {
               TextFormField(
                 decoration: InputDecoration(labelText: 'Image URL'),
                 onChanged: (value) => _imageURL = value,
-                validator: (value) => value!.isEmpty ? 'Please enter image URL' : null,
               ),
               TextFormField(
                 //chatgpt suggested me to how to handle pickers while writing it's function
@@ -164,6 +172,10 @@ class _EventFormPageState extends State<EventFormPage> {
               ElevatedButton(
                 onPressed: pickImage,
                 child: Text('Pick Image from Gallery'),
+              ),
+              ElevatedButton(
+                onPressed: pickImageFromCamera,
+                child: Text('Take Picture with Camera'),
               ),
               if (_imageFile != null)
                 Image.file(_imageFile!, height: 100, width: 100),
