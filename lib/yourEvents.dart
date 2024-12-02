@@ -3,17 +3,16 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'EditEventPage.dart';
 import 'eventDescription.dart';
 
-
-
 /*
-* Still Working on it ( for now it shows all the events to every user)
-* We should use profile id related to events to search for events added by this particular user
-* they should be able to delete these or edit these,Amandeep Singh Implemented the swipe delete, onTap edit functionality for now.
-*
-* */
+ * Still Working on it (for now it shows all the events to every user)
+ * We should use profile id related to events to search for events added by this particular user
+ * they should be able to delete these or edit these, Amandeep Singh implemented the swipe delete, onTap edit functionality for now.
+ */
 
 class EventsPage extends StatelessWidget {
-  const EventsPage({super.key});
+  final String userId;
+
+  const EventsPage({super.key, required this.userId});
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +21,10 @@ class EventsPage extends StatelessWidget {
         title: Text('Your Events'),
       ),
       body: StreamBuilder(
-        stream: FirebaseFirestore.instance.collection('events').snapshots(),
+        stream: FirebaseFirestore.instance
+            .collection('events')
+            .where('uid', isEqualTo: userId) // Shows only events created by the current user
+            .snapshots(),
         builder: (context, snapshot) {
           if (!snapshot.hasData) return Center(child: CircularProgressIndicator());
 
@@ -50,14 +52,19 @@ class EventsPage extends StatelessWidget {
                 },
                 child: GestureDetector(
                   onTap: () {
+                    // Navigate to EventDetailPage on tap
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => EventDetailPage(eventId: event.id),
+                        builder: (context) => EventDetailPage(
+                          eventId: event.id,
+                          userId: userId,
+                        ),
                       ),
                     );
                   },
                   onLongPress: () {
+                    // Navigate to EditEventPage on long press
                     Navigator.push(
                       context,
                       MaterialPageRoute(
@@ -75,24 +82,9 @@ class EventsPage extends StatelessWidget {
                           Text(event['name'] ?? '', style: TextStyle(fontWeight: FontWeight.bold)),
                           Text(event['description'] ?? ''),
                           Text('Price: \$${event['price'] ?? ''}'),
-                           Text( event.data().containsKey('location') == true
-                               ? 'Location: ${event['location']}'
-                               : 'Location: N/A',
-                            ),
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+                          Text(event.data().containsKey('location') == true
+                              ? 'Location: ${event['location']}'
+                              : 'Location: N/A'),
                         ],
                       ),
                     ),

@@ -50,6 +50,9 @@ dependencies:
   cloud_firestore: ^5.5.0
   firebase_storage: any
   image_picker: any
+  firebase_messaging: ^15.1.5
+  firebase_in_app_messaging: ^0.8.0+10
+
 
 
 dev_dependencies:
@@ -68,6 +71,8 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
+  assets:
+    - assets/unigatherer-firebase-adminsdk-tb3f5-d194f5b1c2.json
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

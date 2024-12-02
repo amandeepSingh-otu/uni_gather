@@ -10,6 +10,7 @@ import "ThemeData/ThemeData.dart";
 import "loginPage.dart";
 import "signupPage.dart";
 import 'editprofilepage.dart';
+import 'eventDescription.dart';
 
 /*
  *  There are two slider which should filter the data to see specific events, I am working on it for now
@@ -20,7 +21,6 @@ import 'editprofilepage.dart';
  *
  *
  */
-
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -43,7 +43,6 @@ Future<void> deleteCollection() async {
     await doc.reference.delete();
   }
 }
-
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
@@ -93,6 +92,7 @@ class _MainPageState extends State<MainPage> {
   double _distance = 50;
   double _price = 10;
   Map<String, double>? _boundingBox;
+
   @override
   void initState() {
     super.initState();
@@ -107,22 +107,16 @@ class _MainPageState extends State<MainPage> {
           _boundingBox = initialBoundingBox;
         });
       });
-
     });
-
-
   }
+
   @override
   Widget build(BuildContext context) {
-
-
     return Scaffold(
       appBar: AppBar(
-        title: Text('UniGather', style:TextStyle(color:appTheme.colorScheme.primary)),
+        title: Text('UniGather', style: TextStyle(color: appTheme.colorScheme.primary)),
         actions: [
-          IconButton(icon: Icon(Icons.notifications),
-              onPressed: (){}
-          ),
+          IconButton(icon: Icon(Icons.notifications), onPressed: () {}),
           IconButton(
             icon: Icon(Icons.logout),
             onPressed: () async {
@@ -177,18 +171,17 @@ class _MainPageState extends State<MainPage> {
                 case 'added_events':
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (context) => EventsPage()), // Navigate to added events page
+                    MaterialPageRoute(builder: (context) => EventsPage(userId: widget.id,)), // Navigate to added events page
                   );
                   break;
                 case 'registered_events':
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (context) => EventsPage()), // Navigate to registered events page
+                    MaterialPageRoute(builder: (context) => EventsPage(userId: widget.id,)), // Navigate to registered events page
                   );
                   break;
               }
-              setState(() {
-              });
+              setState(() {});
             },
             itemBuilder: (BuildContext context) => [
               PopupMenuItem(
@@ -213,10 +206,7 @@ class _MainPageState extends State<MainPage> {
                 ),
               ),
             ],
-          )
-
-
-
+          ),
         ],
       ),
       body: Column(
@@ -243,7 +233,7 @@ class _MainPageState extends State<MainPage> {
                 padding: EdgeInsets.all(8.0),
                 child: Row(
                   children: [
-                    Text('Distance:', style:appTheme.textTheme.bodyLarge),
+                    Text('Distance:', style: appTheme.textTheme.bodyLarge),
                     Spacer(),
                     Text('${_distance.toStringAsFixed(0)} km'),
                   ],
@@ -256,10 +246,9 @@ class _MainPageState extends State<MainPage> {
                 onChanged: (value) async {
                   //we need to add a function over here which would make a call to cloud to show only event specific to the location
                   //even in start the initial value would be events up to 25km from the current location
-                  print("hello fgf");
                   Map<String, double> initialBoundingBox = await calculateBoundingBox(value);
                   setState(() {
-                    _distance= value;
+                    _distance = value;
                     _boundingBox = initialBoundingBox;
                   });
                 },
@@ -270,7 +259,7 @@ class _MainPageState extends State<MainPage> {
                 padding: EdgeInsets.all(8.0),
                 child: Row(
                   children: [
-                    Text('Price:',style:appTheme.textTheme.bodyLarge),
+                    Text('Price:', style: appTheme.textTheme.bodyLarge),
                     Spacer(),
                     Text('\$${_price.toStringAsFixed(0)}'),
                   ],
@@ -301,48 +290,61 @@ class _MainPageState extends State<MainPage> {
                   .where('longitude', isGreaterThanOrEqualTo: _boundingBox?['minLon'])
                   .where('longitude', isLessThanOrEqualTo: _boundingBox?['maxLon'])
                   .where('price', isLessThanOrEqualTo: _price)
-                  .limit(10)// Filter events with price less than or equal to _price
+                  .limit(10) // Filter events with price less than or equal to _price
                   .snapshots(),
               builder: (context, snapshot) {
                 if (!snapshot.hasData) return Center(child: CircularProgressIndicator());
                 final events = snapshot.data?.docs;
-                return  ListView.builder(
+                return ListView.builder(
                   itemCount: events?.length,
                   itemBuilder: (context, index) {
                     var event = events?[index];
-                    return Card(
-                      color: appTheme.colorScheme.surface,
-                      elevation: 10,
-                      margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                      child: Padding(
-                        padding: EdgeInsets.all(16),
-                        child: Row(
-                          children: [
+                    return GestureDetector(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => EventDetailPage(
+                              eventId: event!.id,
+                              userId: widget.id,
+                            ),
+                          ),
+                        );
+                      },
+                      child: Card(
+                        color: appTheme.colorScheme.surface,
+                        elevation: 10,
+                        margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        child: Padding(
+                          padding: EdgeInsets.all(16),
+                          child: Row(
+                            children: [
                               Container(
-                                  width: 100,
-                                  height: 100,
-                                  margin: EdgeInsets.only(right: 16),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(8),
-                                    color: Colors.grey[200],
-                                    image: DecorationImage(
-                                      image: NetworkImage(event?['imageUrl']),
-                                      fit: BoxFit.cover,
+                                width: 100,
+                                height: 100,
+                                margin: EdgeInsets.only(right: 16),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(8),
+                                  color: Colors.grey[200],
+                                  image: DecorationImage(
+                                    image: NetworkImage(event?['imageUrl']),
+                                    fit: BoxFit.cover,
                                   ),
                                 ),
                               ),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(event?['name'], style:appTheme.textTheme.bodyLarge),
-                                  Text('Price: \$${event?['price'] }', style:appTheme.textTheme.bodyMedium),
-                                  Text('Location: ${event?['location']}', style:appTheme.textTheme.bodyMedium),
-                                  Text('Posted by: ${event?['username']}', style:appTheme.textTheme.bodyMedium)
-                                ],
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(event?['name'], style: appTheme.textTheme.bodyLarge),
+                                    Text('Price: \$${event?['price']}', style: appTheme.textTheme.bodyMedium),
+                                    Text('Location: ${event?['location']}', style: appTheme.textTheme.bodyMedium),
+                                    Text('Posted by: ${event?['username']}', style: appTheme.textTheme.bodyMedium),
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     );
@@ -354,7 +356,7 @@ class _MainPageState extends State<MainPage> {
         ],
       ),
       bottomNavigationBar: BottomAppBar(
-        color:appTheme.colorScheme.surface,
+        color: appTheme.colorScheme.surface,
         elevation: 10,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -368,7 +370,7 @@ class _MainPageState extends State<MainPage> {
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => EventFormPage(id:widget.id)),
+                  MaterialPageRoute(builder: (context) => EventFormPage(id: widget.id)),
                 );
               },
             ),
@@ -378,5 +380,3 @@ class _MainPageState extends State<MainPage> {
     );
   }
 }
-
-//
