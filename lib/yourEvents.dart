@@ -15,6 +15,9 @@ import 'eventDescription.dart';
 class EventsPage extends StatelessWidget {
   final dynamic uid;
   const EventsPage({super.key, required this.uid});
+  final String userId;
+
+  const EventsPage({super.key, required this.userId});
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +26,10 @@ class EventsPage extends StatelessWidget {
         title: Text('Your Events'),
       ),
       body: StreamBuilder(
-        stream: FirebaseFirestore.instance.collection('events').where('uid', isEqualTo: uid).snapshots(),
+        stream: FirebaseFirestore.instance
+            .collection('events')
+            .where('uid', isEqualTo: userId) // Shows only events created by the current user
+            .snapshots(),
         builder: (context, snapshot) {
           if (!snapshot.hasData) return Center(child: CircularProgressIndicator());
 
@@ -54,11 +60,15 @@ class EventsPage extends StatelessWidget {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => EventDetailPage(eventId: event.id),
+                        builder: (context) => EventDetailPage(
+                          eventId: event.id,
+                          userId: userId,
+                        ),
                       ),
                     );
                   },
                   onLongPress: () {
+                    // Navigate to EditEventPage on long press
                     Navigator.push(
                       context,
                       MaterialPageRoute(
@@ -81,6 +91,9 @@ class EventsPage extends StatelessWidget {
                                : 'Location: N/A',
                             ),
 
+                          Text(event.data().containsKey('location') == true
+                              ? 'Location: ${event['location']}'
+                              : 'Location: N/A'),
                         ],
                       ),
                     ),

@@ -10,6 +10,7 @@ import "ThemeData/ThemeData.dart";
 import "loginPage.dart";
 import "signupPage.dart";
 import 'editprofilepage.dart';
+import 'eventDescription.dart';
 
 /*
  *  There are two slider which should filter the data to see specific events, I am working on it for now
@@ -93,6 +94,7 @@ class _MainPageState extends State<MainPage> {
   double _distance = 50;
   double _price = 10;
   Map<String, double>? _boundingBox;
+
   @override
   void initState() {
     super.initState();
@@ -106,15 +108,11 @@ class _MainPageState extends State<MainPage> {
           _boundingBox = initialBoundingBox;
         });
       });
-
     });
-
-
   }
+
   @override
   Widget build(BuildContext context) {
-
-
     return Scaffold(
       appBar: AppBar(
         title: Text('UniGather', style:TextStyle(color:appTheme.colorScheme.primary)),
@@ -212,8 +210,8 @@ class _MainPageState extends State<MainPage> {
                 ),
               ),
             ],
-          )
-      ],
+          ),
+        ],
       ),
       body: Column(
         children: [
@@ -264,7 +262,7 @@ class _MainPageState extends State<MainPage> {
                 padding: EdgeInsets.all(8.0),
                 child: Row(
                   children: [
-                    Text('Price:',style:appTheme.textTheme.bodyLarge),
+                    Text('Price:', style: appTheme.textTheme.bodyLarge),
                     Spacer(),
                     Text('\$${_price.toStringAsFixed(0)}'),
                   ],
@@ -304,40 +302,52 @@ class _MainPageState extends State<MainPage> {
                   itemCount: events?.length,
                   itemBuilder: (context, index) {
                     var event = events?[index];
-                    return Card(
-                      color: appTheme.colorScheme.surface,
-                      elevation: 10,
-                      margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                      child: Padding(
-                        padding: EdgeInsets.all(16),
-                        child: Row(
-                          children: [
+                    return GestureDetector(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => EventDetailPage(
+                              eventId: event!.id,
+                              userId: widget.id,
+                            ),
+                          ),
+                        );
+                      },
+                      child: Card(
+                        color: appTheme.colorScheme.surface,
+                        elevation: 10,
+                        margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        child: Padding(
+                          padding: EdgeInsets.all(16),
+                          child: Row(
+                            children: [
                               Container(
-                                  width: 100,
-                                  height: 100,
-                                  margin: EdgeInsets.only(right: 16),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(8),
-                                    color: Colors.grey[200],
-                                    image: DecorationImage(
-                                      image: NetworkImage(event?['imageUrl']),
-                                      fit: BoxFit.cover,
+                                width: 100,
+                                height: 100,
+                                margin: EdgeInsets.only(right: 16),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(8),
+                                  color: Colors.grey[200],
+                                  image: DecorationImage(
+                                    image: NetworkImage(event?['imageUrl']),
+                                    fit: BoxFit.cover,
                                   ),
                                 ),
                               ),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(event?['name'], style:appTheme.textTheme.bodyLarge),
-                                  Text(event?['description'], style:appTheme.textTheme.bodyMedium),
-                                  Text('Price: \$${event?['price'] }', style:appTheme.textTheme.bodyMedium),
-                                  Text('Location: ${event?['location']}', style:appTheme.textTheme.bodyMedium),
-                                  Text('Posted by: ${event?['username']}', style:appTheme.textTheme.bodyMedium)
-                                ],
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(event?['name'], style: appTheme.textTheme.bodyLarge),
+                                    Text('Price: \$${event?['price']}', style: appTheme.textTheme.bodyMedium),
+                                    Text('Location: ${event?['location']}', style: appTheme.textTheme.bodyMedium),
+                                    Text('Posted by: ${event?['username']}', style: appTheme.textTheme.bodyMedium),
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     );
@@ -349,7 +359,7 @@ class _MainPageState extends State<MainPage> {
         ],
       ),
       bottomNavigationBar: BottomAppBar(
-        color:appTheme.colorScheme.surface,
+        color: appTheme.colorScheme.surface,
         elevation: 10,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -363,7 +373,7 @@ class _MainPageState extends State<MainPage> {
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => EventFormPage(id:widget.id)),
+                  MaterialPageRoute(builder: (context) => EventFormPage(id: widget.id)),
                 );
               },
             ),
