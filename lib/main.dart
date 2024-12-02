@@ -96,7 +96,6 @@ class _MainPageState extends State<MainPage> {
   @override
   void initState() {
     super.initState();
-    // Request permission when the HomePage is loaded
     requestLocationPermission().then((_) {
       print("Location permission granted!");
     }).catchError((e) {
@@ -177,13 +176,13 @@ class _MainPageState extends State<MainPage> {
                 case 'added_events':
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (context) => EventsPage()), // Navigate to added events page
+                    MaterialPageRoute(builder: (context) => EventsPage(uid:widget.id)), // Navigate to added events page
                   );
                   break;
                 case 'registered_events':
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (context) => EventsPage()), // Navigate to registered events page
+                    MaterialPageRoute(builder: (context) => EventsPage(uid:widget.id)), // Navigate to registered events page
                   );
                   break;
               }
@@ -214,10 +213,7 @@ class _MainPageState extends State<MainPage> {
               ),
             ],
           )
-
-
-
-        ],
+      ],
       ),
       body: Column(
         children: [
@@ -255,8 +251,6 @@ class _MainPageState extends State<MainPage> {
                 value: _distance,
                 onChanged: (value) async {
                   //we need to add a function over here which would make a call to cloud to show only event specific to the location
-                  //even in start the initial value would be events up to 25km from the current location
-                  print("hello fgf");
                   Map<String, double> initialBoundingBox = await calculateBoundingBox(value);
                   setState(() {
                     _distance= value;

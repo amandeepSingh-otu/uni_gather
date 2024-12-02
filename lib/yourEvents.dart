@@ -13,7 +13,8 @@ import 'eventDescription.dart';
 * */
 
 class EventsPage extends StatelessWidget {
-  const EventsPage({super.key});
+  final dynamic uid;
+  const EventsPage({super.key, required this.uid});
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +23,7 @@ class EventsPage extends StatelessWidget {
         title: Text('Your Events'),
       ),
       body: StreamBuilder(
-        stream: FirebaseFirestore.instance.collection('events').snapshots(),
+        stream: FirebaseFirestore.instance.collection('events').where('uid', isEqualTo: uid).snapshots(),
         builder: (context, snapshot) {
           if (!snapshot.hasData) return Center(child: CircularProgressIndicator());
 
@@ -79,19 +80,6 @@ class EventsPage extends StatelessWidget {
                                ? 'Location: ${event['location']}'
                                : 'Location: N/A',
                             ),
-
-
-
-
-
-
-
-
-
-
-
-
-
 
                         ],
                       ),

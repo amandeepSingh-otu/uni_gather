@@ -20,7 +20,7 @@ class EventData {
     required this.latitude,
     required this.longitude,
     required this.price,
-    this.imageUrl = '', // Add this line
+    this.imageUrl = '',
     this.registered = const [],
     required this.location,
     required this.uid,
