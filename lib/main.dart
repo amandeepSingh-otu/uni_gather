@@ -336,7 +336,6 @@ class _MainPageState extends State<MainPage> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(event?['name'], style:appTheme.textTheme.bodyLarge),
-                                  Text(event?['description'], style:appTheme.textTheme.bodyMedium),
                                   Text('Price: \$${event?['price'] }', style:appTheme.textTheme.bodyMedium),
                                   Text('Location: ${event?['location']}', style:appTheme.textTheme.bodyMedium),
                                   Text('Posted by: ${event?['username']}', style:appTheme.textTheme.bodyMedium)
