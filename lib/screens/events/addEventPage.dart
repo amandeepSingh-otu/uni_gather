@@ -1,3 +1,12 @@
+/**
+ * Amandeep Singh, Vedant Trivedi, Mujeebullah khan
+ * This page let user enter an event, it asks for some event details, including address which is validated using an api call.
+ * There is a picker for the date as well
+ * The user can upload one images related to the event using gallery of camera
+ *
+ */
+
+
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -25,12 +34,13 @@ class _EventFormPageState extends State<EventFormPage> {
   double _latitude = 0;
   double _longitude = 0;
   double _price = 0;
-  String? _imageURL; // Make image URL optional
+  String? _imageURL;
   String _location = '';
-  String _eventLink = ''; // New field for event link
-  File? _imageFile;
+  String _eventLink = '';
   String username = 'unknown';
 
+
+  //Chatgpt, how would i select the file from the gallery
   Future<void> pickAndUploadImage() async {
     try {
       // Pick image from gallery
@@ -39,7 +49,7 @@ class _EventFormPageState extends State<EventFormPage> {
         File imageFile = File(pickedFile.path);
         String downloadUrl = await uploadImageToFirebase(imageFile);
         setState(() {
-          _imageURL = downloadUrl;  // Store the download URL
+          _imageURL = downloadUrl;  //this url is going to be saved in an object of event Data
         });
       }
     } catch (e) {
@@ -47,35 +57,34 @@ class _EventFormPageState extends State<EventFormPage> {
     }
   }
 
+
+  //Vedant, Amandeep Singh
   Future<String> uploadImageToFirebase(File imageFile) async {
     try {
+      // Chatgpt, how would I generate unique filename for a image to be stored in firebase
       String fileName = 'events/${DateTime.now().millisecondsSinceEpoch}_${imageFile.path.split('/').last}';
       UploadTask uploadTask = FirebaseStorage.instance.ref(fileName).putFile(imageFile);
       TaskSnapshot snapshot = await uploadTask;
       String downloadUrl = await snapshot.ref.getDownloadURL();
-      print("Image uploaded successfully: $downloadUrl");
       return downloadUrl;
     } catch (e) {
-      print('Failed to upload image: $e');
       throw Exception('Failed to upload image');
     }
   }
 
-
+ //Mujeeb
   Future<void> pickImageFromCamera() async {
     try {
       final pickedFile = await ImagePicker().pickImage(source: ImageSource.camera);
       if (pickedFile != null) {
         File imageFile = File(pickedFile.path);
-
-        // Check if the file exists
         if (!await imageFile.exists()) {
           throw Exception('Image file does not exist');
         }
 
         String downloadUrl = await uploadImageToFirebase(imageFile);
         setState(() {
-          _imageURL = downloadUrl; // Update the state with the new image URL
+          _imageURL = downloadUrl;
         });
       }
     } catch (e) {
@@ -85,7 +94,7 @@ class _EventFormPageState extends State<EventFormPage> {
 
 
 
-  // Validate Address Method (same as before)
+  // Amandeep Singh, For validation, i am basically making api call to see if the longitude and latitude exist, if it does i return true
   Future<bool> validateAddress(String address) async {
     final coordinates = await getCoordinates(address);
     if (coordinates.isNotEmpty) {
@@ -96,7 +105,7 @@ class _EventFormPageState extends State<EventFormPage> {
       return false;
     }
   }
-
+ //Amandeep Singh (Chatgpt, How to code date picker in dart)
   Future<void> selectDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -112,6 +121,8 @@ class _EventFormPageState extends State<EventFormPage> {
     }
   }
 
+
+  //Amandeep Singh, just to show alert if we can't find longitude and latitude of given address
   void showInvalidAddressAlert(BuildContext context) {
     showDialog(
       context: context,
@@ -128,7 +139,7 @@ class _EventFormPageState extends State<EventFormPage> {
     );
   }
 
-  // Fetch Username
+  // we only have user id in the class, so we are going to fetch the name which is going to be included in event data
   Future<void> fetchUsername() async {
     try {
       DocumentSnapshot profileSnapshot = await FirebaseFirestore.instance
@@ -143,7 +154,6 @@ class _EventFormPageState extends State<EventFormPage> {
       }
     } catch (e) {
       username = 'Unknown';
-      print("Error fetching username: $e");
     }
   }
 
@@ -160,19 +170,16 @@ class _EventFormPageState extends State<EventFormPage> {
             key: _formKey,
             child: Column(
               children: [
-                // Event Name Field
                 TextFormField(
                   decoration: InputDecoration(labelText: 'Event Name'),
                   onChanged: (value) => _eventName = value,
                   validator: (value) => value!.isEmpty ? 'Please enter event name' : null,
                 ),
-                // Event Description Field
                 TextFormField(
                   decoration: InputDecoration(labelText: 'Description'),
                   onChanged: (value) => _description = value,
                   validator: (value) => value!.isEmpty ? 'Please enter description' : null,
                 ),
-                // Event Location Field
                 TextFormField(
                   decoration: InputDecoration(labelText: 'Location'),
                   onChanged: (value) => _location = value,
@@ -183,14 +190,12 @@ class _EventFormPageState extends State<EventFormPage> {
                     return null;
                   },
                 ),
-                // Event Price Field
                 TextFormField(
                   decoration: InputDecoration(labelText: 'Price'),
                   keyboardType: TextInputType.number,
                   onChanged: (value) => _price = double.parse(value),
                   validator: (value) => value!.isEmpty ? 'Please enter price' : null,
                 ),
-                // Event Date Field
                 TextFormField(
                   decoration: InputDecoration(
                     labelText: 'Event Date',
@@ -200,24 +205,19 @@ class _EventFormPageState extends State<EventFormPage> {
                   onTap: () => selectDate(context),
                   validator: (value) => _eventDate == DateTime.now() ? 'Please select an event date' : null,
                 ),
-                // Event Link Field
                 TextFormField(
                   decoration: InputDecoration(labelText: 'Event Link'),
                   onChanged: (value) => _eventLink = value,
                   validator: (value) => value!.isEmpty ? 'Please enter event link' : null,
                 ),
-                // Button to pick image from gallery
                 ElevatedButton(
                   onPressed: pickAndUploadImage,
                   child: Text('Pick Image from Gallery'),
                 ),
-                // Button to take a picture using camera
                 ElevatedButton(
                   onPressed: pickImageFromCamera,
                   child: Text('Take Picture with Camera'),
                 ),
-
-                // Display the selected image at the bottom
                 if (_imageURL != null && _imageURL!.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 20.0),
@@ -231,7 +231,6 @@ class _EventFormPageState extends State<EventFormPage> {
 
                 SizedBox(height: 20),
 
-                // Save Event Button
                 ElevatedButton(
                   onPressed: () async {
                     if (_formKey.currentState!.validate()) {
@@ -248,9 +247,9 @@ class _EventFormPageState extends State<EventFormPage> {
                           latitude: _latitude,
                           longitude: _longitude,
                           price: _price,
-                          imageUrl: _imageURL ?? '', // Optional image URL
+                          imageUrl: _imageURL ?? '',
                           location: _location,
-                          eventLink: _eventLink, // Include event link
+                          eventLink: _eventLink,
                           uid: widget.id,
                           username: username,
                         );

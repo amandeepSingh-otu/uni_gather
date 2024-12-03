@@ -1,11 +1,10 @@
-//this function deal with calling geocode api to get the latitude and longitude of the any entered address, we gonna use this for event location
+//Amandeep Singh ,
+// this function deal with calling geocode api to get the latitude and longitude of the any entered address, we gonna use this for event location
 
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'dart:math';
 import 'package:geolocator/geolocator.dart';
-
-
 
 
 Future<List> getCoordinates(String address) async {
@@ -69,28 +68,22 @@ Future<Map<String, double>> calculateBoundingBox(
   };
 }
 
+
+
 Future<void> requestLocationPermission() async {
   LocationPermission permission = await Geolocator.checkPermission();
-
   if (permission == LocationPermission.denied) {
-    // Request permission if it's currently denied
     permission = await Geolocator.requestPermission();
     if (permission == LocationPermission.denied) {
-      // If still denied, throw an exception or handle appropriately
       throw Exception('Location permissions are denied');
     }
   }
-
   if (permission == LocationPermission.deniedForever) {
-    // Permissions are permanently denied
-    // You need to redirect the user to the app settings
     throw Exception(
         'Location permissions are permanently denied. Please enable them in settings.');
   }
-
   if (permission == LocationPermission.whileInUse ||
       permission == LocationPermission.always) {
-    // Permissions are granted
     print('Location permissions granted.');
   }
 }

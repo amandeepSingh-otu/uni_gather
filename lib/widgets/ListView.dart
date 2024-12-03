@@ -1,6 +1,13 @@
+//Amandeep Singh
+/*
+* We used list view in a few places so i created a widget which can be reused again
+*
+*
+*
+* */
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-
 import '../screens/events/eventDescription.dart';
 
 Widget buildEventList({
@@ -51,7 +58,7 @@ Widget buildEventList({
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(event['name'], style: appTheme.textTheme.bodyLarge!.copyWith(
-                        color: Colors.teal, // Using primary color from the theme
+                        color: Colors.teal,
                       ),),
                      Row(
                        children: [

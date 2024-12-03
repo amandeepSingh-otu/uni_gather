@@ -1,8 +1,9 @@
 
 /*
 
-currently does not verify address and date the way it does on add event page
-
+Mujeebullah Khan
+This page let user edit the detail for a particular event they added before.
+currently does not verify address and date the way it does on add event page.
 
  */
 
@@ -135,8 +136,8 @@ class _EditEventPageState extends State<EditEventPage> {
                 _isLoading
                     ? Center(child: CircularProgressIndicator())
                     : ElevatedButton(
-                  onPressed: _updateEvent,
-                  child: Text('Update Event'),
+                       onPressed: _updateEvent,
+                       child: Text('Update Event'),
                 ),
               ],
             ),

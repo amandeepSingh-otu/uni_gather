@@ -1,3 +1,18 @@
+
+/*
+
+Vedant trivdei  (it's not working properly as of now)
+This class handles sending Firebase Cloud Messaging (FCM) notifications to a device using Firebase Admin SDK.
+
+- It initializes the service account credentials required for accessing Firebase.
+- Loads the credentials from a local JSON file.
+- Sends notifications to devices using the FCM HTTP v1 API.
+- JWT authentication is used to securely communicate with Firebase using the private key from the service account.
+- The FCM API request includes both Android and iOS notification payloads.
+
+ Citation: Some inspiration is taken from class code, used chatgpt for debugging some sepcific parts.
+ */
+
 import 'dart:convert';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:http/http.dart' as http;
@@ -27,13 +42,10 @@ class NotificationHandler {
     required String body,
     required String deviceToken,
   }) async {
-    // Generate a temporary access token
-    String accessToken = await _generateAccessToken();
 
-    // Firebase Cloud Messaging HTTP v1 API URL
+    String accessToken = await _generateAccessToken();
     String url = 'https://fcm.googleapis.com/v1/projects/$_projectId/messages:send';
 
-    // Notification payload
     Map<String, dynamic> messagePayload = {
       "message": {
         "token": deviceToken,

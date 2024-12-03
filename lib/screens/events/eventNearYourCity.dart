@@ -1,9 +1,25 @@
+/*
+* Amandeep Singh
+*
+* This pages is created when user tried to get events happening in a particular city and press done. If the city and country is
+* entered correctly, This page make a call to api to get the address for the particular city, then bounding box is being calculated using 25 km radius
+* Then that boxed is used to make database call to get the event data for that particular locations. Listview widget is used here as well like main pagfe
+* same navigation work, where clicking on an event would open descriptive view.
+*
+*
+* */
+
+
+
+
+
+
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:uni_gatherer/utils/ThemeData.dart';
 
 import '../../widgets/ListView.dart';
-import 'eventDescription.dart';
 import '../../utils/location.dart';
 
 class EventsNearCityScreen extends StatelessWidget {

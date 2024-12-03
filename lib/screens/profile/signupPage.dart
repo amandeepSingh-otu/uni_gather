@@ -1,8 +1,21 @@
+
+/*
+*
+* Vedant trivedi
+*
+*
+*This screen let user sign up and ask for email, password, name and username
+* We used firebase to save user auth stuff, some inspiration was taken from the class code covered during lecture
+*
+* */
+
+
+
+
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../MainPage.dart';
-import '../../main.dart';
 import '../../models/profile.dart';
 
 class SignUpPage extends StatefulWidget {
@@ -34,7 +47,6 @@ class _SignUpPageState extends State<SignUpPage> {
     });
 
     try {
-      // Check if the username is unique
       final isUnique = await _isUsernameUnique(_usernameController.text.trim());
       if (!isUnique) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -46,13 +58,12 @@ class _SignUpPageState extends State<SignUpPage> {
         return;
       }
 
-      // Create user with email and password
       UserCredential userCredential = await FirebaseAuth.instance.createUserWithEmailAndPassword(
         email: _emailController.text.trim(),
         password: _passwordController.text.trim(),
       );
 
-      // Save profile to Firestore using Profile class
+
       User? user = userCredential.user;
       if (user != null) {
         Profile profile = Profile(
@@ -62,7 +73,7 @@ class _SignUpPageState extends State<SignUpPage> {
           username: _usernameController.text.trim(),
         );
 
-        // Save the profile to Firestore
+
         await profile.saveToFirestore();
 
         Navigator.pushAndRemoveUntil(

@@ -5,6 +5,18 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../models/EventData.dart';
 
+
+//Amandeep Singh, Mujeebullah khan
+/*
+* The screen basically call a particular event and show the details along with register and unregister buttons
+* On clicking register, it will take you to a website where the event was originally posted. Even if you won't register for event there,
+* Once you clicked the button, we assume user registered for it. The event can br unregistered as well.
+*
+* Amandeep Singh: Worked on the class, UI, image and linking the button to website
+* Mujeebullah Khan: Worked on registered, unregistered button and handling databases call for update for the registered users.
+*
+* */
+
 class EventDetailPage extends StatelessWidget {
   final String eventId;
   final String userId;
@@ -36,8 +48,8 @@ class EventDetailPage extends StatelessWidget {
                       minScale: 0.1,
                       maxScale: 3.0,
                       child: Container(
-                        width: 500, // or any desired width
-                        height: 300, // or any desired height
+                        width: 500,
+                        height: 300,
                         child: Image.network(
                           event.imageUrl,
                           fit: BoxFit.contain,
@@ -61,21 +73,16 @@ class EventDetailPage extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Event Name
                         Text(
                           event.name,
                           style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                         ),
                         SizedBox(height: 8),
-
-                        // Event Description
                         Text(
                           event.description,
                           style: TextStyle(fontSize: 16, color: Colors.grey[700]),
                         ),
                         SizedBox(height: 16),
-
-                        // Event Details (Price, Location, Date)
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
@@ -119,7 +126,7 @@ class EventDetailPage extends StatelessWidget {
                 ),
               ),
 
-              // Registered Users Count
+
               Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: Card(
@@ -145,7 +152,7 @@ class EventDetailPage extends StatelessWidget {
                 ),
               ),
 
-              // Action Buttons (Register/Unregister)
+
               Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: Row(
@@ -172,14 +179,15 @@ class EventDetailPage extends StatelessWidget {
                                 SnackBar(content: Text('Successfully registered for the event!')),
                               );
 
-                              // Open the external URL (for example, to a website)
-                              var url = event.eventLink;  // Replace with your desired URL
+                            // the url where the event was posted
+                              var url = event.eventLink;
                               if (await canLaunch(url)) {
                                 await launch(url);
                               } else {
                                 throw 'Could not launch $url';
                               }
                             } else {
+                              //if user is already registered for the vent
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(content: Text('You are already registered for this event.')),
                               );

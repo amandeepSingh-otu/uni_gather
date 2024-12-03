@@ -19,12 +19,13 @@ class EventData {
     required this.latitude,
     required this.longitude,
     required this.price,
-    this.imageUrl = '',
-    this.registered = const [],
-    required this.location,
+    this.imageUrl = '',  // we storing our files on firebase storage which generate link which is going to be used over here
+    this.registered = const [],  //this is list of user registered for the events
+    required this.location,  //we storing the name entered by the user
     required this.uid,
     required this.username,
-    required this.eventLink
+    required this.eventLink   //this link will lead user to the site where the event was posted or where they can register for it
+    //if they visit the link, we assuming they registered for it
   });
 
   Map<String, dynamic> toMap() {
@@ -33,6 +34,7 @@ class EventData {
       'description': description,
       //asked chatgpt about how to store date
       'date': date.toIso8601String(),
+      //we are saving the date in form of string
       'latitude': latitude,
       'longitude': longitude,
       'price': price,
@@ -58,9 +60,9 @@ class EventData {
         registered: List<String>.from(map['registered'] ?? []),
         location: map['location'],
         uid: map['uid'],
-        username: map['username'], eventLink: map['eventLink']
+        username: map['username'],
+        eventLink: map['eventLink']
     );
-    // Set the username from the map
     return event;
   }
 }

@@ -1,3 +1,20 @@
+
+
+/*
+*
+* Vedant trivedi
+*
+*This screen let user enter an email and password, it user firebase authentication to check if user has an account on the app.
+* if it does, it will lead to manpage otherwise we have diff messages for the failed login in form of snackbar.
+*
+*We have sign up button as well which lead to signup , some inspiration was taken from the class code covered during lecture
+*
+*
+* */
+
+
+
+
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -20,7 +37,7 @@ class _LoginPageState extends State<LoginPage> {
   Future<String?> _getEmailFromUsername(String username) async {
     // Check if input is an email format
     if (username.contains('@')) {
-      return username; // It's an email, return as-is
+      return username;
     }
 
 
@@ -32,7 +49,7 @@ class _LoginPageState extends State<LoginPage> {
     if (querySnapshot.docs.isNotEmpty) {
       return querySnapshot.docs.first['email'];
     }
-    return null; // No email found for the username
+    return null;
   }
 
   Future<void> _login() async {
@@ -41,7 +58,6 @@ class _LoginPageState extends State<LoginPage> {
     });
 
     try {
-      // Get email from username or use email directly
       String? email = await _getEmailFromUsername(_usernameOrEmailController.text.trim());
       if (email == null) {
         throw FirebaseAuthException(
@@ -55,7 +71,6 @@ class _LoginPageState extends State<LoginPage> {
         email: email,
         password: _passwordController.text.trim(),
       );
-      // Fetch username from Firestore using the email
       final doc = await FirebaseFirestore.instance
           .collection('profiles')
           .where('email', isEqualTo: email)
@@ -63,16 +78,15 @@ class _LoginPageState extends State<LoginPage> {
           .get();
 
       if (doc.docs.isNotEmpty) {
-        // Get the username from the Firestore document
+
         String id = doc.docs.first['id'];
 
-        // Navigate to MainPage after successful login and pass the username
+
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (context) => MainPage(id:id)),
         );
       } else {
-        // Handle case where username is not found in Firestore
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('User profile not found.')),
         );

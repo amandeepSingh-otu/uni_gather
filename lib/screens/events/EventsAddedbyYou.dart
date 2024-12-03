@@ -1,6 +1,20 @@
+
+/*
+* Amandeep Singh
+* This screen shows all the events added by the user
+* User can long press on it to edit it,
+* a tap would let user see the descriptive view of it
+* sliding to right would delete the events
+*
+* */
+
+
+
+
+
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_storage/firebase_storage.dart'; // Make sure you import Firebase Storage
+import 'package:firebase_storage/firebase_storage.dart';
 import 'EditEventPage.dart';
 import 'eventDescription.dart';
 
@@ -17,7 +31,7 @@ class EventsPage extends StatelessWidget {
       body: StreamBuilder(
         stream: FirebaseFirestore.instance
             .collection('events')
-            .where('uid', isEqualTo: uid) // Shows only events created by the current user
+            .where('uid', isEqualTo: uid)
             .snapshots(),
         builder: (context, snapshot) {
           if (!snapshot.hasData) return Center(child: CircularProgressIndicator());
@@ -42,14 +56,12 @@ class EventsPage extends StatelessWidget {
                     // Get the image URL if it exists
                     String imageUrl = event['imageUrl'] ?? '';
 
-                    // If there is an image URL, delete the image from Firebase Storage
+                    // If there is an image URL, delete the image
                     if (imageUrl.isNotEmpty) {
                       final storageRef = FirebaseStorage.instance.refFromURL(imageUrl);
                       await storageRef.delete(); // Deletes the file from Firebase Storage
                       print("Image deleted from storage");
                     }
-
-                    // Delete the event document from Firestore
                     await FirebaseFirestore.instance.collection('events').doc(event.id).delete();
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(content: Text('Event deleted')),
@@ -74,7 +86,6 @@ class EventsPage extends StatelessWidget {
                     );
                   },
                   onLongPress: () {
-                    // Navigate to EditEventPage on long press
                     Navigator.push(
                       context,
                       MaterialPageRoute(

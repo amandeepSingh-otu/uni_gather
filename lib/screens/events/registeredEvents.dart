@@ -1,3 +1,16 @@
+/*
+*
+* Majeebullah Khhan
+*
+* This page let user see all the event they have registered for.
+*
+* User can tap on them to get more detailed look
+* */
+
+
+
+
+
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'eventDescription.dart';

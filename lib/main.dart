@@ -9,11 +9,10 @@ import "screens/profile/signupPage.dart";
 import 'screens/MainPage.dart';
 
 /*
- *  There are two slider which should filter the data to see specific events, I am working on it for now
- * We working on the search button and descriptive view of events as well which would have register button as well
+ *  Vedant Trivedi, Amnandeep Singh
  *
- * Notification are still being worked on as well.
- *
+ * Vedant coded the logic for the login main page etc,
+ * Amandeep worked on firebase setup, storage setup, geocode, geolocator apis.
  *
  *
  */
@@ -28,18 +27,6 @@ Future<void> main() async {
   );
   FirebaseFirestore.instance.settings = const Settings(persistenceEnabled: true);
   runApp(MyApp());
-}
-
-/* Amandeep Singh
- This function isn't used anywhere, sometimes people have different version of the form pushing to collections, creating errors for everyone,
-  so I just use this to delete the data to test stuff, We planning to delete this after we are done with addEventForm.dart*/
-Future<void> deleteCollection() async {
-  FirebaseFirestore firestore = FirebaseFirestore.instance;
-  CollectionReference eventsCollection = firestore.collection('events');
-  QuerySnapshot snapshot = await eventsCollection.get();
-  for (QueryDocumentSnapshot doc in snapshot.docs) {
-    await doc.reference.delete();
-  }
 }
 
 

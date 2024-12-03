@@ -1,3 +1,18 @@
+
+/*
+*
+* Amandeep Singh
+*
+*This screen let user edit their full name and username, it checks if username is available and let user save the changes
+* We added some snack bar messages to show if the username is available or change has been saved.
+*
+* */
+
+
+
+
+
+
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -26,20 +41,16 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
     });
 
     try {
-      // Get current user's UID
       User? user = FirebaseAuth.instance.currentUser;
       if (user != null) {
-        // Fetch user profile from Firestore
         DocumentSnapshot userDoc =
         await FirebaseFirestore.instance.collection('profiles').doc(user.uid).get();
-
-        // Set the fetched data to the username and email fields
         if (userDoc.exists) {
           setState(() {
             username = userDoc['username'];
             email = userDoc['email'];
-            _nameController.text = userDoc['name']; // Pre-fill the name field
-            _usernameController.text = userDoc['username']; // Pre-fill the username field
+            _nameController.text = userDoc['name'];
+            _usernameController.text = userDoc['username'];
           });
         }
       }
@@ -51,15 +62,12 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
       });
     }
   }
-
-  // Check if the new username is available
   Future<bool> _isUsernameAvailable(String username) async {
     final querySnapshot = await FirebaseFirestore.instance
         .collection('profiles')
         .where('username', isEqualTo: username)
         .get();
-
-    return querySnapshot.docs.isEmpty; // Returns true if the username is not taken
+    return querySnapshot.docs.isEmpty;
   }
 
   Future<void> _updateProfile() async {
@@ -68,26 +76,20 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
     });
 
     try {
-      // Get current user's UID
       User? user = FirebaseAuth.instance.currentUser;
       if (user != null) {
         String newUsername = _usernameController.text.trim();
-
-        // Check if the new username is available
         bool isUsernameAvailable = await _isUsernameAvailable(newUsername);
 
         if (!isUsernameAvailable) {
-          // Show error if the username is already taken
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Username is already taken!')));
         } else {
-          // Update the user's name and username in Firestore
           await FirebaseFirestore.instance.collection('profiles').doc(user.uid).update({
             'name': _nameController.text.trim(),
             'username': newUsername,
           });
 
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Profile updated successfully!')));
-          // Navigate back or to another screen after successful update
           Navigator.pop(context);
         }
       }
