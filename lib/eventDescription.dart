@@ -19,7 +19,9 @@ class EventDetailPage extends StatelessWidget {
       ),
       body: FutureBuilder<DocumentSnapshot>(
         future: FirebaseFirestore.instance.collection('events').doc(eventId).get(),
+
         builder: (context, snapshot) {
+          Future.delayed(Duration(seconds: 5));
           if (!snapshot.hasData || !snapshot.data!.exists) {
             return Center(child: Text('Event not found'));
           }

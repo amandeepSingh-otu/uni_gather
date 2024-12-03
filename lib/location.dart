@@ -6,17 +6,7 @@ import 'dart:math';
 import 'package:geolocator/geolocator.dart';
 
 
-Position? _cachedPosition;
 
-Future<Position> getCachedPosition() async {
-  if (_cachedPosition != null) {
-    return _cachedPosition!;
-  }
-  _cachedPosition = await Geolocator.getCurrentPosition(
-    desiredAccuracy: LocationAccuracy.high,
-  );
-  return _cachedPosition!;
-}
 
 Future<List> getCoordinates(String address) async {
   final apiKey = "AIzaSyCTxw759gV1fkaNvzY0gR0F9mF-aioLU4o";
@@ -52,11 +42,8 @@ Future<List> getCoordinates(String address) async {
 //bounding box basically make it easier to get some events, we can measure distance between them later
 
 Future<Map<String, double>> calculateBoundingBox(
-  double radiusInKm,
+  double radiusInKm, double latitude, double longitude
 ) async {
-  Position? currentPosition = await getCachedPosition();
-  double? latitude= currentPosition?.latitude;
-  double? longitude= currentPosition?.longitude;
   const double earthRadius = 6371.0;
   // Convert latitude and longitude from degrees to radians
   double lat = latitude! * (pi / 180);

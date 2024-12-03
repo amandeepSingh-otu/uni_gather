@@ -15,9 +15,6 @@ import 'eventDescription.dart';
 class EventsPage extends StatelessWidget {
   final dynamic uid;
   const EventsPage({super.key, required this.uid});
-  final String userId;
-
-  const EventsPage({super.key, required this.userId});
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +25,7 @@ class EventsPage extends StatelessWidget {
       body: StreamBuilder(
         stream: FirebaseFirestore.instance
             .collection('events')
-            .where('uid', isEqualTo: userId) // Shows only events created by the current user
+            .where('uid', isEqualTo: uid) // Shows only events created by the current user
             .snapshots(),
         builder: (context, snapshot) {
           if (!snapshot.hasData) return Center(child: CircularProgressIndicator());
@@ -62,7 +59,7 @@ class EventsPage extends StatelessWidget {
                       MaterialPageRoute(
                         builder: (context) => EventDetailPage(
                           eventId: event.id,
-                          userId: userId,
+                          userId: uid,
                         ),
                       ),
                     );
