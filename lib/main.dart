@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:uni_gatherer/registeredEvents.dart';
 import 'addEventPage.dart';
 import "yourEvents.dart";
 import 'location.dart';
@@ -177,7 +178,9 @@ class _MainPageState extends State<MainPage> {
                 case 'registered_events':
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (context) => EventsPage(userId: widget.id,)), // Navigate to registered events page
+                    MaterialPageRoute(
+                      builder: (context) => RegisteredEventsPage(userId: widget.id), // Navigate to RegisteredEventsPage
+                    ),
                   );
                   break;
               }
