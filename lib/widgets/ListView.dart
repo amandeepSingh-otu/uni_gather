@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
-import 'eventDescription.dart';
+import '../screens/events/eventDescription.dart';
 
 Widget buildEventList({
   required BuildContext context,
@@ -26,7 +26,7 @@ Widget buildEventList({
           );
         },
         child: Card(
-          color: appTheme.colorScheme.surface,
+          color: Colors.grey[300],
           elevation: 10,
           margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: Padding(
@@ -50,11 +50,25 @@ Widget buildEventList({
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(event['name'], style: appTheme.textTheme.bodyLarge),
-                      Text('Price: \$${event['price']}', style: appTheme.textTheme.bodyMedium),
-                      Text('Location: ${event['location']}', style: appTheme.textTheme.bodyMedium),
-                      Text('Posted by: ${event['username']}', style: appTheme.textTheme.bodyMedium),
-                    ],
+                      Text(event['name'], style: appTheme.textTheme.bodyLarge!.copyWith(
+                        color: Colors.teal, // Using primary color from the theme
+                      ),),
+                     Row(
+                       children: [
+                           Icon(color:Colors.green, Icons.monetization_on_outlined, size:18),
+                           SizedBox(width: 4),
+                           Text('${event['price']}', style: appTheme.textTheme.bodyMedium),
+                         ],
+                       ),
+                     Row(
+                        children: [
+                        Icon(color:Colors.red, Icons.location_on_sharp, size: 16),
+                        SizedBox(width: 4),
+                        Text(event['location'], style: appTheme.textTheme.bodyMedium),
+                          ],
+                     ),
+                     Text('Posted by: ${event['username']}', style: appTheme.textTheme.bodyMedium),
+                  ]
                   ),
                 ),
               ],

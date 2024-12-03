@@ -1,16 +1,16 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'ListView.dart';
-import 'addEventPage.dart';
-import "EventsAddedbyYou.dart";
-import 'eventNearYourCity.dart';
-import 'location.dart';
-import "ThemeData/ThemeData.dart";
-import "loginPage.dart";
-import 'editprofilepage.dart';
-import 'main.dart';
-
+import 'package:uni_gatherer/utils/ThemeData.dart';
+import '../widgets/ListView.dart';
+import 'events/EventsAddedbyYou.dart';
+import 'events/addEventPage.dart';
+import 'events/eventNearYourCity.dart';
+import '../utils/location.dart';
+import "profile/loginPage.dart";
+import 'profile/editprofilepage.dart';
+import '../main.dart';
+import 'events/registeredEvents.dart';
 
 class MainPage extends StatefulWidget {
   dynamic id;
@@ -117,7 +117,7 @@ class _MainPageState extends State<MainPage> {
                 case 'registered_events':
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (context) => EventsPage(uid:widget.id)), // Navigate to registered events page
+                    MaterialPageRoute(builder: (context) => RegisteredEventsPage(userId:widget.id)), // Navigate to registered events page
                   );
                   break;
               }
@@ -178,6 +178,7 @@ class _MainPageState extends State<MainPage> {
                                         longitude: coordinates[1],
                                         radius: 50.0,
                                         uid: widget.id,
+                                        cityname:value,
                                       ),
                                 ),
                               ).then((_) {
@@ -273,28 +274,20 @@ class _MainPageState extends State<MainPage> {
 
         ],
       ),
-      bottomNavigationBar: BottomAppBar(
-        color: appTheme.colorScheme.surface,
-        elevation: 10,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            IconButton(
-              icon: Icon(Icons.search),
-              onPressed: () {},
-            ),
-            IconButton(
-              icon: Icon(Icons.add),
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => EventFormPage(id: widget.id)),
-                );
-              },
-            ),
-          ],
+      floatingActionButton: Padding(
+        padding: EdgeInsets.only(bottom: 30.0, right:15.0), // Move it 50 pixels up
+        child: FloatingActionButton(
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => EventFormPage(id: widget.id)),
+            );
+          },
+          child: Icon(Icons.add_box),
+          backgroundColor: appTheme.colorScheme.primary, // Optional: Set to match your theme
         ),
       ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat, // Keeps it at the bottom-right
     );
   }
 }

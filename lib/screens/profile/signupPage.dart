@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'MainPage.dart';
-import 'main.dart';
-import 'profile.dart';
+import '../MainPage.dart';
+import '../../main.dart';
+import '../../models/profile.dart';
 
 class SignUpPage extends StatefulWidget {
   const SignUpPage({super.key});

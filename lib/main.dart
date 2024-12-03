@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:geolocator/geolocator.dart';
-import "ThemeData/ThemeData.dart";
-import "loginPage.dart";
-import "signupPage.dart";
-import 'MainPage.dart';
+import 'package:uni_gatherer/utils/ThemeData.dart';
+import "screens/profile/loginPage.dart";
+import "screens/profile/signupPage.dart";
+import 'screens/MainPage.dart';
 
 /*
  *  There are two slider which should filter the data to see specific events, I am working on it for now

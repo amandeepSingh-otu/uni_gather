@@ -1,16 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart'; // Make sure you import Firebase Storage
 import 'EditEventPage.dart';
 import 'eventDescription.dart';
-
-
-
-/*
-* Still Working on it ( for now it shows all the events to every user)
-* We should use profile id related to events to search for events added by this particular user
-* they should be able to delete these or edit these,Amandeep Singh Implemented the swipe delete, onTap edit functionality for now.
-*
-* */
 
 class EventsPage extends StatelessWidget {
   final dynamic uid;
@@ -45,12 +37,29 @@ class EventsPage extends StatelessWidget {
                   alignment: Alignment.centerLeft,
                   child: Icon(Icons.delete, color: Colors.white),
                 ),
-                onDismissed: (direction) {
-                  // Delete the event from Firestore
-                  FirebaseFirestore.instance.collection('events').doc(event.id).delete();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Event deleted')),
-                  );
+                onDismissed: (direction) async {
+                  try {
+                    // Get the image URL if it exists
+                    String imageUrl = event['imageUrl'] ?? '';
+
+                    // If there is an image URL, delete the image from Firebase Storage
+                    if (imageUrl.isNotEmpty) {
+                      final storageRef = FirebaseStorage.instance.refFromURL(imageUrl);
+                      await storageRef.delete(); // Deletes the file from Firebase Storage
+                      print("Image deleted from storage");
+                    }
+
+                    // Delete the event document from Firestore
+                    await FirebaseFirestore.instance.collection('events').doc(event.id).delete();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Event deleted')),
+                    );
+                  } catch (e) {
+                    print("Error deleting event: $e");
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Failed to delete event')),
+                    );
+                  }
                 },
                 child: GestureDetector(
                   onTap: () {
@@ -83,11 +92,6 @@ class EventsPage extends StatelessWidget {
                           Text(event['name'] ?? '', style: TextStyle(fontWeight: FontWeight.bold)),
                           Text(event['description'] ?? ''),
                           Text('Price: \$${event['price'] ?? ''}'),
-                           Text( event.data().containsKey('location') == true
-                               ? 'Location: ${event['location']}'
-                               : 'Location: N/A',
-                            ),
-
                           Text(event.data().containsKey('location') == true
                               ? 'Location: ${event['location']}'
                               : 'Location: N/A'),

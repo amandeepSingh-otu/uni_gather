@@ -1,22 +1,23 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:uni_gatherer/utils/ThemeData.dart';
 
-import 'ListView.dart';
-import 'ThemeData/ThemeData.dart';
+import '../../widgets/ListView.dart';
 import 'eventDescription.dart';
-import 'location.dart';
+import '../../utils/location.dart';
 
 class EventsNearCityScreen extends StatelessWidget {
   final double latitude;
   final double longitude;
   final double radius;
   final String uid;
+  final String cityname;
 
   EventsNearCityScreen({
     required this.latitude,
     required this.longitude,
     required this.radius,
-    required this.uid,
+    required this.uid, required  this.cityname,
   });
 
   @override
@@ -40,7 +41,7 @@ class EventsNearCityScreen extends StatelessWidget {
 
         final boundingBox = snapshot.data!;
         return Scaffold(
-          appBar: AppBar(title: Text("Events Near City")),
+          appBar: AppBar(title: Text("Events Near ${cityname}")),
           body: StreamBuilder(
             stream: FirebaseFirestore.instance
                 .collection('events')
