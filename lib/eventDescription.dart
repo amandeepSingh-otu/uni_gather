@@ -1,15 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'notif_handeling.dart';
 
 class EventDetailPage extends StatelessWidget {
   final String eventId;
   final String userId;
 
   EventDetailPage({required this.eventId, required this.userId});
-
-  final NotificationHandler notificationHandler = NotificationHandler();
 
   @override
   Widget build(BuildContext context) {
@@ -31,9 +28,6 @@ class EventDetailPage extends StatelessWidget {
             return Center(child: Text('Event data is missing.'));
           }
 
-          List<dynamic> registeredUsers = event['registered'] ?? [];
-          bool isRegistered = registeredUsers.contains(userId);
-
           return Padding(
             padding: EdgeInsets.all(16.0),
             child: Column(
@@ -54,62 +48,56 @@ class EventDetailPage extends StatelessWidget {
                   children: [
                     ElevatedButton(
                       onPressed: () async {
-                        if (!isRegistered) {
-                          await FirebaseFirestore.instance.collection('events').doc(eventId).update({
-                            'registered': FieldValue.arrayUnion([userId]),
-                          });
+                        final user = FirebaseAuth.instance.currentUser;
+                        if (user != null) {
+                          DocumentReference profileRef =
+                          FirebaseFirestore.instance.collection('profiles').doc(user.uid);
+                          DocumentSnapshot profileSnapshot = await profileRef.get();
 
-                          String creatorId = event['uid'];
-                          DocumentSnapshot creatorSnapshot = await FirebaseFirestore.instance
-                              .collection('profiles')
-                              .doc(creatorId)
-                              .get();
-
-                          if (creatorSnapshot.exists) {
-                            String? deviceToken = creatorSnapshot['deviceToken'];
-                            if (deviceToken != null) {
-                              await notificationHandler.sendNotification(
-                                title: 'New Registration',
-                                body: '${event['name']} has a new registration!',
-                                deviceToken: deviceToken,
+                          if (profileSnapshot.exists) {
+                            List<dynamic> registeredEvents = profileSnapshot['registeredEvents'] ?? [];
+                            if (!registeredEvents.contains(eventId)) {
+                              registeredEvents.add(eventId);
+                              await profileRef.update({
+                                'registeredEvents': registeredEvents,
+                              });
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text('Successfully registered for the event!')),
+                              );
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text('You are already registered for this event.')),
                               );
                             }
                           }
-
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Successfully registered for the event!')),
-                          );
                         }
                       },
                       child: Text('Register'),
                     ),
                     ElevatedButton(
                       onPressed: () async {
-                        if (isRegistered) {
-                          await FirebaseFirestore.instance.collection('events').doc(eventId).update({
-                            'registered': FieldValue.arrayRemove([userId]),
-                          });
+                        final user = FirebaseAuth.instance.currentUser;
+                        if (user != null) {
+                          DocumentReference profileRef =
+                          FirebaseFirestore.instance.collection('profiles').doc(user.uid);
+                          DocumentSnapshot profileSnapshot = await profileRef.get();
 
-                          String creatorId = event['uid'];
-                          DocumentSnapshot creatorSnapshot = await FirebaseFirestore.instance
-                              .collection('profiles')
-                              .doc(creatorId)
-                              .get();
-
-                          if (creatorSnapshot.exists) {
-                            String? deviceToken = creatorSnapshot['deviceToken'];
-                            if (deviceToken != null) {
-                              await notificationHandler.sendNotification(
-                                title: 'Unregistration Notice',
-                                body: '${event['name']} has an unregistration!',
-                                deviceToken: deviceToken,
+                          if (profileSnapshot.exists) {
+                            List<dynamic> registeredEvents = profileSnapshot['registeredEvents'] ?? [];
+                            if (registeredEvents.contains(eventId)) {
+                              registeredEvents.remove(eventId);
+                              await profileRef.update({
+                                'registeredEvents': registeredEvents,
+                              });
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text('Successfully unregistered from the event!')),
+                              );
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text('You are not registered for this event.')),
                               );
                             }
                           }
-
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Successfully unregistered from the event!')),
-                          );
                         }
                       },
                       child: Text('Unregister'),
