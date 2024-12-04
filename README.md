@@ -1,57 +1,109 @@
+
 # Uni Gatherer
 
-### Group Members:
+---
+
+### **Demo Login Credentials**
+In case the signup process doesn’t work, use the following credentials to log in:
+- **Username**: `amana@gmail.com`
+- **Password**: `vedant`
+
+---
+
+# Uni Gatherer
+
+Uni Gatherer is a university-focused event management app that makes it easy to create,
+find, and register for events. Built using Flutter and Firebase, this app offers a range of features to simplify event organization and participation.
+
+---
+
+## Team Members
 - **Amandeep Singh** (100861312)
 - **Vedant Trivedi** (100823667)
 - **Mujeebullah Khan** (100830019)
 
 ### Previous Member:
 - **Josiah Jehoiakim Yap** (100847388):  
-  Josiah contributed to the proposal but did not contribute to the coding. We acknowledge his work on the proposal by including his name here.
+  Contributed to the proposal phase but not to the coding.
 
 ---
 
-## Current Features and Work in Progress:
+## Features
 
-### **1. HTTP Requests to Geocode API**
-- **Purpose**: Validate addresses entered by users.
-- **Future Work**: Will be used for filtering events based on distances to enhance location-based recommendations.
+### **Event Management**
+- **Add Events**: Users can create events with details like name, location, price, and images.
+- **Edit Events**: Users can modify the events they’ve created.
+- **Delete Events**: Events can be removed by their creators with a swipe-to-delete feature.
+- **External Registration**: Instead of handling registrations, users are directed to the event’s homepage on other website for the registration process.
 
-### **2. Notifications**
-- **Status**: In progress.
-- **Future Plan**: Implement notifications for event updates, registrations, and reminders.
+### **Event Discovery**
+- **Search & Filters**: Search for events based on location, price, and more.
+- **Explore Other Cities**: Discover events happening in other cities with a travel feature.
 
-### **3. Snackbars**
-- **Implemented**:
- - Snackbar confirms event deletion when swiping right on the event in the events list.
-- **Planned**:
- - Add snackbars for adding/editing events.
- - Add a snackbar for successful registrations.
+### **Event Registration**
+- Register and unregister for events with a simple button.
+- View all registered events on a dedicated page.
 
-### **4. Cloud Storage**
-- **Current Implementation**: Event data is stored in the cloud.
-- **Issue**: Currently, all users can read, update, and delete any event.
-- **Future Plan**: Implement role-based access and restrict actions to authorized users.
+### **User Profile**
+- Update profile information.
+- Link user profiles to the events they’ve created for easy access.
 
-### **5. Pickers**
-- **Implemented**:
- - Date picker is integrated for selecting event dates.
-- **Issue**: The selected date is saved but not displayed currently.
-- **Future Plan**: Fix this to display the selected date on the form.
+### **Notifications**
+- Get notified about event updates, reminders, and registrations.
+- Uses Firebase Cloud Messaging for real-time alerts.
 
-### **6. Multiple Screens**
-- **Implemented**:
- - Currently, the app has **5 screens** for various functionalities.
-- **Future Plan**: Add 3 more screens for additional features.
+### **Other Features**
+- **Address Validation**: Geocode API ensures valid event locations.
+- **Date Pickers**: Choose dates for events seamlessly.
+- **Image Upload**: Add event images from the gallery or camera.
+- **Themed UI**: Consistent and user-friendly design.
 
 ---
 
-### How to Run:
-1. Clone the repository.
-2. Ensure you have Flutter and all required dependencies installed.
-3. Use the following commands:
-   ```bash
-   flutter pub get
-   flutter run
+## How to Use
 
-![img.png](ReadMeImages/img.png)![img_1.png](ReadMeImages/img_1.png)![img_2.png](ReadMeImages/img_2.png)![img_3.png](ReadMeImages/img_3.png)![img_4.png](ReadMeImages/img_4.png)![img_5.png](ReadMeImages/img_5.png)![img_6.png](ReadMeImages/img_6.png)
+1. **Sign Up**: Create an account using the signup screen.
+2. **Log In**: Access your profile and event features.
+3. **Create Events**: Use the “Add Event” page to create and customize your event.
+4. **Discover Events**: Use search and filters or explore events in other cities.
+5. **Manage Events**: Edit or delete events you’ve created.
+6. **Register**: Sign up for events and track them on your registered events page.
+
+---
+
+## Development Details
+
+### **Technologies Used**
+- **Flutter**: For app development.
+- **Firebase**: Used for authentication, Firestore database, and cloud storage.
+- **Geocode API**: For address validation and location-based features.
+
+### **Contributions**
+#### Amandeep Singh
+- Implemented cloud functionality and integrated the Geocode API for location validation.
+- Developed the "Travel to Other Cities" feature and linked profiles with events.
+- Worked on the Add Events page, profile edit page, and theming.
+
+#### Mujeebullah Khan
+- Built the register/unregister button, registered events page, and camera integration.
+- Developed the Edit Event page.
+- Helped with UI improvements across the app.
+
+#### Vedant Trivedi
+- Created login and signup features with Firebase Authentication.
+- Implemented notifications using Firebase Cloud Messaging.
+- Worked on image upload from the gallery and supported UI development.
+
+---
+
+## How to Run the Project
+
+1. Clone the repository:
+   git clone https://github.com/vednat123/uni_gatherer
+2. Navigate to the project directory
+3. Install the required dependencies using flutter clean, flutter pub get
+4. Run the project using Flutter build apk, flutter Install
+
+
+
+
