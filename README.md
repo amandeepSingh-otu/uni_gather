@@ -1,21 +1,14 @@
 
-# Uni Gatherer
+# UniGather
 
----
-
-### **Demo Login Credentials**
-In case the signup process doesn’t work, use the following credentials to log in:
-- **Username**: `amana@gmail.com`
-- **Password**: `vedant`
-
----
-
-# Uni Gatherer
-
-Uni Gatherer is a university-focused event management app that makes it easy to create,
+UniGather is a university-focused event management app that makes it easy to create,
 find, and register for events. Built using Flutter and Firebase, this app offers a range of features to simplify event organization and participation.
 
 ---
+<p float="left">
+  <img src="ReadMeImages/img.png" width="250" height="500" />
+  <img src="ReadMeImages/img_1.png" width="250" height="500" />
+</p>
 
 ## Team Members
 - **Amandeep Singh** (100861312)
