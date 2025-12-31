@@ -8,7 +8,7 @@ import 'package:geolocator/geolocator.dart';
 
 
 Future<List> getCoordinates(String address) async {
-  final apiKey = "AIzaSyCTxw759gV1fkaNvzY0gR0F9mF-aioLU4o";
+  final apiKey = "add your api key";
   final url = Uri.parse(
       'https://maps.googleapis.com/maps/api/geocode/json?address=${Uri.encodeComponent(address)}&key=$apiKey');
 
